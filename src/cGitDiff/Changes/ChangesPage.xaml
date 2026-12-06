@@ -1,0 +1,95 @@
+<UserControl x:Class="cGitDiff.Changes.ChangesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:cGitDiff.Changes">
+    <Grid IsEnabled="{Binding Gate.IsNormal}"
+          ToolTip="{Binding Gate.DisabledReason}"
+          ToolTipService.ShowOnDisabled="True">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="ListColumn" Width="Auto" MinWidth="{DynamicResource ChangesListMinWidth}" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" MinWidth="{DynamicResource ChangesDiffMinWidth}" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                BorderThickness="{DynamicResource StrokeRight}"
+                BorderBrush="{DynamicResource DividerBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <local:ChangesFileList Grid.Row="0" />
+                <local:ChangesCommitBox Grid.Row="1" DataContext="{Binding Commit}" />
+            </Grid>
+        </Border>
+
+        <GridSplitter x:Name="Splitter"
+                      Grid.Column="1"
+                      Style="{StaticResource PaneVSplitStyle}"
+                      Panel.ZIndex="1"
+                      HorizontalAlignment="Stretch"
+                      ResizeBehavior="PreviousAndNext"
+                      ResizeDirection="Columns"
+                      KeyboardIncrement="{DynamicResource ChangesSplitterKeyStep}"
+                      AutomationProperties.Name="Resize the file list"
+                      ToolTip="Drag to resize. Use the Left and Right arrow keys while it has focus." />
+
+        <Grid Grid.Column="2">
+            <ContentControl x:Name="DiffPane"
+                            Content="{Binding DiffHost.Diff}"
+                            IsTabStop="False"
+                            Visibility="{Binding DiffHost.HasMessage, Converter={StaticResource InverseBooleanToVisibility}}" />
+
+            <StackPanel MaxWidth="{DynamicResource ContentMaxWidth}">
+                <StackPanel.Style>
+                    <Style TargetType="{x:Type StackPanel}" BasedOn="{StaticResource EmptyStatePanelStyle}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding DiffHost.HasMessage}" Value="True" />
+                                    <Condition Binding="{Binding IsClean}" Value="False" />
+                                    <Condition Binding="{Binding PrimaryIsConflict}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="{Binding DiffHost.Message}" Style="{StaticResource EmptyStateTextStyle}" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource EmptyStatePanelStyle}"
+                        Visibility="{Binding PrimaryIsConflict, Converter={StaticResource BooleanToVisibility}}">
+                <ui:SymbolIcon Symbol="Merge24"
+                               FontSize="{DynamicResource IconSizeHero}"
+                               Foreground="{DynamicResource T3Brush}" />
+                <TextBlock Text="{Binding ConflictTitle}" Style="{StaticResource EmptyStateTitleStyle}" />
+                <TextBlock Text="Pick ours, theirs or both for each conflicting chunk." Style="{StaticResource EmptyStateTextStyle}" />
+                <ui:Button Content="Open conflict resolver"
+                           Appearance="Primary"
+                           HorizontalAlignment="Center"
+                           Margin="{DynamicResource ThicknessTopMd}"
+                           Command="{Binding OpenPrimaryConflictCommand}" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource EmptyStatePanelStyle}"
+                        Visibility="{Binding IsClean, Converter={StaticResource BooleanToVisibility}}">
+                <ui:SymbolIcon Symbol="Checkmark24"
+                               FontSize="{DynamicResource IconSizeHero}"
+                               Foreground="{DynamicResource T3Brush}" />
+                <TextBlock Text="Working tree clean" Style="{StaticResource EmptyStateTitleStyle}" />
+                <TextBlock Style="{StaticResource EmptyStateTextStyle}">
+                    <Run Text="Nothing to commit in" />
+                    <Run Text="{Binding RepoPath, Mode=OneWay}" FontFamily="{DynamicResource MonoFontFamily}" /><Run Text="." />
+                </TextBlock>
+                <ui:Button Content="View history"
+                           HorizontalAlignment="Center"
+                           Margin="{DynamicResource ThicknessTopMd}"
+                           Command="{Binding ShowHistoryCommand}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

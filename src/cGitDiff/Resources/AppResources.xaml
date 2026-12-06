@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- One dictionary per feature, pre-created so no feature edits this file or App.xaml. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Layout.xaml" />
+        <ResourceDictionary Source="IconGeometries.xaml" />
+        <ResourceDictionary Source="Converters.xaml" />
+        <ResourceDictionary Source="Styles.xaml" />
+        <ResourceDictionary Source="../FileTree/FileTreeResources.xaml" />
+        <ResourceDictionary Source="../Changes/ChangesResources.xaml" />
+        <ResourceDictionary Source="../Diff/DiffResources.xaml" />
+        <ResourceDictionary Source="../History/HistoryResources.xaml" />
+        <ResourceDictionary Source="../Picker/PickerResources.xaml" />
+        <ResourceDictionary Source="../Branch/BranchResources.xaml" />
+        <ResourceDictionary Source="../Worktree/WorktreeResources.xaml" />
+        <ResourceDictionary Source="../Stash/StashResources.xaml" />
+        <ResourceDictionary Source="../Shell/ShellResources.xaml" />
+        <ResourceDictionary Source="../Toasts/ToastResources.xaml" />
+        <ResourceDictionary Source="../Welcome/WelcomeResources.xaml" />
+        <ResourceDictionary Source="../Palette/PaletteResources.xaml" />
+        <ResourceDictionary Source="../Settings/SettingsResources.xaml" />
+        <ResourceDictionary Source="../About/AboutResources.xaml" />
+        <ResourceDictionary Source="../Blame/BlameResources.xaml" />
+        <ResourceDictionary Source="../Compare/CompareResources.xaml" />
+        <ResourceDictionary Source="../Conflict/ConflictResources.xaml" />
+        <ResourceDictionary Source="../Rebase/RebaseResources.xaml" />
+        <ResourceDictionary Source="../Reflog/ReflogResources.xaml" />
+        <ResourceDictionary Source="../RepoSettings/RepoSettingsResources.xaml" />
+        <ResourceDictionary Source="../Lfs/LfsResources.xaml" />
+        <ResourceDictionary Source="../Patch/PatchResources.xaml" />
+        <ResourceDictionary Source="../Submodule/SubmoduleResources.xaml" />
+        <ResourceDictionary Source="../Bisect/BisectResources.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

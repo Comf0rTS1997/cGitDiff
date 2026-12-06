@@ -1,0 +1,115 @@
+<UserControl x:Class="cGitDiff.History.HistoryFilePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:palette="clr-namespace:cGitDiff.Palette"
+             xmlns:local="clr-namespace:cGitDiff.History">
+    <UserControl.Resources>
+
+        <!-- One commit of the list: the author's avatar, the subject, then id, author and age, then the path when the file had another name. -->
+        <DataTemplate DataType="{x:Type local:HistoryFileCommitRow}">
+            <Grid Margin="{DynamicResource HistoryFileRowMargin}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter Grid.Column="0"
+                                  Margin="{DynamicResource ThicknessRightMd}"
+                                  VerticalAlignment="Top"
+                                  Content="{Binding AuthorName}"
+                                  ContentTemplate="{StaticResource AvatarTemplate}" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Subject}" ToolTip="{Binding Subject}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Style="{StaticResource Dim3TextStyle}" ToolTip="{Binding DateTooltip}" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding ShortSha, Mode=OneWay}" FontFamily="{DynamicResource MonoFontFamily}" /><Run Text=" · " /><Run Text="{Binding AuthorName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding DateText, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding PathText}"
+                               ToolTip="{Binding PathText}"
+                               Style="{StaticResource Dim3TextStyle}"
+                               TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding HasPathText, Converter={StaticResource BooleanToVisibility}}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <Style x:Key="HistoryFileRowStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource ListRowStyle}">
+            <EventSetter Event="ContextMenuOpening" Handler="OnRowContextMenuOpening" />
+        </Style>
+
+        <Style x:Key="HistoryFileBodyStyle" TargetType="{x:Type Grid}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource PageHeaderStyle}">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CountText}" Style="{StaticResource Dim3TextStyle}" VerticalAlignment="Center" Margin="{DynamicResource ThicknessRightMd}" />
+                    <ui:Button Style="{StaticResource BtnSmallStyle}"
+                               Icon="{ui:SymbolIcon TextAlignLeft24}"
+                               Content="Blame"
+                               ToolTip="{palette:ShortcutTip Blame the file at the picked commit, BlameFile}"
+                               Command="{Binding OpenBlameCommand}" />
+                </StackPanel>
+                <ui:Button DockPanel.Dock="Left"
+                           Style="{StaticResource IbStyle}"
+                           Icon="{ui:SymbolIcon ArrowLeft24}"
+                           AutomationProperties.Name="Back"
+                           ToolTip="{palette:ShortcutTip Back, Back}"
+                           Command="{Binding GoBackCommand}" />
+                <TextBlock DockPanel.Dock="Left" Text="File history" Style="{StaticResource PageTitleStyle}" Margin="{DynamicResource ThicknessHorizontalMd}" />
+                <TextBlock Text="{Binding Path}"
+                           ToolTip="{Binding Path}"
+                           Style="{StaticResource CodeTextStyle}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <ProgressBar Grid.Row="1"
+                     Height="{DynamicResource StatusProgressHeight}"
+                     IsIndeterminate="True"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibility}}" />
+
+        <Grid Grid.Row="2" Style="{StaticResource HistoryFileBodyStyle}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{DynamicResource BlameListPaneWidth}" MinWidth="{DynamicResource ListPaneMinWidth}" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="{DynamicResource DiffPaneMinWidth}" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="{DynamicResource StrokeRight}">
+                <ListBox ItemsSource="{Binding Rows}"
+                         SelectedItem="{Binding SelectedRow}"
+                         ItemContainerStyle="{StaticResource HistoryFileRowStyle}"
+                         BorderThickness="{DynamicResource ThicknessNone}"
+                         Background="{DynamicResource TransparentHitTestBrush}"
+                         ScrollViewer.CanContentScroll="True"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling" />
+            </Border>
+            <ContentControl Grid.Column="2" Content="{Binding Diff}" />
+            <GridSplitter Grid.Column="1"
+                          Style="{StaticResource PaneVSplitStyle}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Stretch" />
+        </Grid>
+
+        <StackPanel Grid.Row="2" Style="{StaticResource EmptyStatePanelStyle}" Visibility="{Binding Error, Converter={StaticResource NullToVisibility}}">
+            <TextBlock Text="{Binding Error}" Style="{StaticResource EmptyStateTitleStyle}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

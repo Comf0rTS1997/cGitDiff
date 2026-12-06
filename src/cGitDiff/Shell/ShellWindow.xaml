@@ -1,0 +1,68 @@
+<ui:FluentWindow x:Class="cGitDiff.Shell.ShellWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:shell="clr-namespace:cGitDiff.Shell"
+                 xmlns:palette="clr-namespace:cGitDiff.Palette"
+                 xmlns:stash="clr-namespace:cGitDiff.Stash"
+                 Title="{Binding Title}"
+                 Width="{DynamicResource ShellWindowWidth}"
+                 Height="{DynamicResource ShellWindowHeight}"
+                 MinWidth="{DynamicResource ShellWindowMinWidth}"
+                 MinHeight="{DynamicResource ShellWindowMinHeight}"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowStartupLocation="CenterScreen"
+                 AllowDrop="True"
+                 DragOver="OnDragOver"
+                 Drop="OnDrop">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar x:Name="TitleBar"
+                     Grid.Row="0"
+                     Height="{DynamicResource TitleBarHeight}"
+                     Title="{Binding Title}"
+                     ToolTip="{Binding TitleToolTip}">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/cGitDiff;component/Assets/AppIcon32.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <shell:ShellCommandBar x:Name="CommandBar" Grid.Row="1" DataContext="{Binding CommandBar}" />
+
+        <shell:ShellStateBar Grid.Row="2" DataContext="{Binding StateBar}" />
+
+        <Border x:Name="PageCard"
+                Grid.Row="3"
+                Margin="{DynamicResource ThicknessHorizontalMd}"
+                BorderThickness="{DynamicResource StrokeAll}"
+                BorderBrush="{DynamicResource StrokeBrush}"
+                CornerRadius="{DynamicResource RadiusMedium}"
+                Background="{DynamicResource LayerBrush}">
+            <ContentControl Content="{Binding Navigator.CurrentPage}" IsTabStop="False" />
+        </Border>
+
+        <shell:ShellGitLog Grid.Row="4" DataContext="{Binding GitLog}" />
+
+        <shell:ShellStatusBar Grid.Row="5" DataContext="{Binding StatusBar}" />
+
+        <ui:SnackbarPresenter x:Name="SnackbarHost"
+                              Grid.Row="3"
+                              VerticalAlignment="Bottom"
+                              MaxWidth="{DynamicResource ToastMaxWidth}" />
+
+        <palette:PaletteOverlay x:Name="PaletteHost" Grid.RowSpan="6" />
+
+        <ui:ContentDialogHost x:Name="DialogHost" Grid.RowSpan="6" />
+
+        <stash:StashTossOverlay x:Name="TossHost" Grid.RowSpan="6" />
+    </Grid>
+</ui:FluentWindow>

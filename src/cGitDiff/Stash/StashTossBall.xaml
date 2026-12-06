@@ -1,0 +1,28 @@
+<UserControl x:Class="cGitDiff.Stash.StashTossBall"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="{StaticResource StashTossBallSize}"
+             Height="{StaticResource StashTossBallSize}"
+             Effect="{DynamicResource ShadowEffect}"
+             IsHitTestVisible="False"
+             Focusable="False"
+             IsTabStop="False">
+    <Viewbox x:Name="Paper" RenderTransformOrigin="0.5,0.5">
+        <Canvas Width="{StaticResource StashTossBallBox}" Height="{StaticResource StashTossBallBox}">
+            <Path Data="{StaticResource StashTossBallOutlineGeometry}"
+                  Fill="{DynamicResource CardSolidBrush}"
+                  Stroke="{DynamicResource T1Brush}"
+                  StrokeThickness="{StaticResource StashTossBallStroke}"
+                  StrokeLineJoin="Round" />
+            <Path Data="{StaticResource StashTossBallShadeGeometry}"
+                  Fill="{DynamicResource T3Brush}"
+                  Opacity="{StaticResource StashTossBallShadeOpacity}" />
+            <Path Data="{StaticResource StashTossBallCreaseGeometry}"
+                  Stroke="{DynamicResource T2Brush}"
+                  StrokeThickness="{StaticResource StashTossBallCreaseStroke}"
+                  StrokeLineJoin="Round"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" />
+        </Canvas>
+    </Viewbox>
+</UserControl>

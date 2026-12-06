@@ -1,0 +1,15 @@
+<UserControl x:Class="cGitDiff.Dialogs.DialogPromptContent"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel>
+        <TextBlock Text="{Binding Label}"
+                   Margin="{DynamicResource FieldLabelMargin}"
+                   Style="{StaticResource FieldLabelStyle}"
+                   TextWrapping="Wrap" />
+        <ui:TextBox x:Name="Input" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" />
+        <TextBlock Text="{Binding Error}"
+                   Margin="{DynamicResource ThicknessTopSm}"
+                   Style="{StaticResource FieldErrorTextStyle}" />
+    </StackPanel>
+</UserControl>

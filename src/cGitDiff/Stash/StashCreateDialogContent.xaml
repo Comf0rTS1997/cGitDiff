@@ -1,0 +1,14 @@
+<UserControl x:Class="cGitDiff.Stash.StashCreateDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel MaxWidth="{DynamicResource DialogMaxWidth}">
+        <TextBlock Text="Message" Style="{StaticResource PickerDialogLabelStyle}" />
+        <ui:TextBox x:Name="MessageBox"
+                    PlaceholderText="What are you parking?"
+                    Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" />
+        <CheckBox Content="Include untracked files"
+                  Style="{StaticResource PickerDialogOptionStyle}"
+                  IsChecked="{Binding IncludeUntracked}" />
+    </StackPanel>
+</UserControl>

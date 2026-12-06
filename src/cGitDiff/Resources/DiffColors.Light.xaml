@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Diff -->
+    <SolidColorBrush x:Key="DiffAddedLineBrush" Color="#1F2EA043" />
+    <SolidColorBrush x:Key="DiffRemovedLineBrush" Color="#1ADC3C32" />
+    <SolidColorBrush x:Key="DiffAddedWordBrush" Color="#572EA043" />
+    <SolidColorBrush x:Key="DiffRemovedWordBrush" Color="#4DDC3C32" />
+    <SolidColorBrush x:Key="DiffAddedMarkBrush" Color="#2EA043" />
+    <SolidColorBrush x:Key="DiffRemovedMarkBrush" Color="#D1242F" />
+    <SolidColorBrush x:Key="DiffModifiedGutterBrush" Color="#005FB8" />
+    <SolidColorBrush x:Key="DiffHunkHeaderBrush" Color="#0F005FB8" />
+    <SolidColorBrush x:Key="DiffEmptyFillerBrush" Color="#0B000000" />
+    <SolidColorBrush x:Key="DiffCheckerTileBrush" Color="#26808080" />
+    <SolidColorBrush x:Key="DiffLineSelectionBrush" Color="#38005FB8" />
+
+    <!-- Syntax -->
+    <SolidColorBrush x:Key="SyntaxKeywordBrush" Color="#0000FF" />
+    <SolidColorBrush x:Key="SyntaxTypeBrush" Color="#2B91AF" />
+    <SolidColorBrush x:Key="SyntaxStringBrush" Color="#A31515" />
+    <SolidColorBrush x:Key="SyntaxCommentBrush" Color="#008000" />
+    <SolidColorBrush x:Key="SyntaxNumberBrush" Color="#098658" />
+    <SolidColorBrush x:Key="SyntaxTagBrush" Color="#800000" />
+    <SolidColorBrush x:Key="SyntaxAttributeBrush" Color="#E50000" />
+
+    <!-- Blame age, newest first -->
+
+    <!-- Graph lanes, cycled -->
+    <SolidColorBrush x:Key="GraphLane0Brush" Color="#0078D4" />
+    <SolidColorBrush x:Key="GraphLane1Brush" Color="#E3008C" />
+    <SolidColorBrush x:Key="GraphLane2Brush" Color="#00A38A" />
+    <SolidColorBrush x:Key="GraphLane3Brush" Color="#E07800" />
+    <SolidColorBrush x:Key="GraphLane4Brush" Color="#8764B8" />
+    <SolidColorBrush x:Key="GraphLane5Brush" Color="#D13438" />
+    <SolidColorBrush x:Key="GraphLane6Brush" Color="#498205" />
+    <SolidColorBrush x:Key="GraphLane7Brush" Color="#0099BC" />
+
+    <!-- Global view -->
+    <SolidColorBrush x:Key="GlobalDefaultBranchBrush" Color="#8764B8" />
+    <SolidColorBrush x:Key="GlobalCurrentBranchBrush" Color="#005FB8" />
+    <SolidColorBrush x:Key="GlobalOtherBranchBrush" Color="#72000000" />
+    <SolidColorBrush x:Key="GlobalStashBrush" Color="#9B000000" />
+    <SolidColorBrush x:Key="GlobalLostBrush" Color="#72000000" />
+    <SolidColorBrush x:Key="GlobalUncommittedBrush" Color="#005FB8" />
+    <SolidColorBrush x:Key="GlobalSearchHitBrush" Color="#9D5D00" />
+    <SolidColorBrush x:Key="GlobalBisectRangeBrush" Color="#E07800" />
+    <SolidColorBrush x:Key="GlobalNodeFillBrush" Color="#F9F9F9" />
+
+    <!-- LFS locks -->
+    <SolidColorBrush x:Key="LfsLockMineBrush" Color="#005FB8" />
+    <SolidColorBrush x:Key="LfsLockOtherBrush" Color="#9D5D00" />
+
+    <!-- Bisect pills -->
+
+    <!-- Semantic -->
+    <SolidColorBrush x:Key="SemanticDangerBrush" Color="#C42B1C" />
+    <SolidColorBrush x:Key="SemanticDangerSoftBrush" Color="#FDE7E9" />
+    <SolidColorBrush x:Key="SemanticWarningBrush" Color="#9D5D00" />
+    <SolidColorBrush x:Key="SemanticWarningSoftBrush" Color="#FFF4CE" />
+    <SolidColorBrush x:Key="SemanticSuccessBrush" Color="#0F7B0F" />
+    <SolidColorBrush x:Key="SemanticSuccessSoftBrush" Color="#DFF6DD" />
+
+</ResourceDictionary>

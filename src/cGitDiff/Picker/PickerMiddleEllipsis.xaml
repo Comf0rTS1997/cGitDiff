@@ -1,0 +1,16 @@
+<UserControl x:Class="cGitDiff.Picker.PickerMiddleEllipsis"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:picker="clr-namespace:cGitDiff.Picker"
+             IsTabStop="False"
+             Focusable="False">
+    <picker:PickerTailPanel>
+        <TextBlock x:Name="HeadText"
+                   TextTrimming="CharacterEllipsis"
+                   TextWrapping="NoWrap"
+                   VerticalAlignment="Center" />
+        <TextBlock x:Name="TailText"
+                   TextWrapping="NoWrap"
+                   VerticalAlignment="Center" />
+    </picker:PickerTailPanel>
+</UserControl>

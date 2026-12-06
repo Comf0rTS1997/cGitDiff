@@ -1,0 +1,54 @@
+<UserControl x:Class="cGitDiff.Branch.BranchPickerButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:picker="clr-namespace:cGitDiff.Picker">
+    <Grid>
+        <ui:Button x:Name="ToggleButton"
+                   Style="{StaticResource PickerStatusButtonStyle}"
+                   Icon="{ui:SymbolIcon Branch24}"
+                   Command="{Binding ToggleCommand}"
+                   IsEnabled="{Binding IsAvailable}"
+                   ToolTip="{Binding ButtonToolTip}"
+                   ToolTipService.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <ui:SymbolIcon Symbol="LockClosed24"
+                               FontSize="{DynamicResource IconSizeSmall}"
+                               Margin="{DynamicResource PickerStatusGap}"
+                               Visibility="{Binding IsHeadProtected, Converter={StaticResource BooleanToVisibility}}" />
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="{DynamicResource PickerStatusGap}"
+                            Visibility="{Binding HasUpstream, Converter={StaticResource BooleanToVisibility}}">
+                    <ui:SymbolIcon Symbol="Link24"
+                                   FontSize="{DynamicResource IconSizeSmall}"
+                                   Foreground="{DynamicResource T3Brush}" />
+                    <TextBlock Text="{Binding Upstream}"
+                               MaxWidth="{DynamicResource PickerUpstreamMaxWidth}"
+                               TextTrimming="CharacterEllipsis"
+                               FontWeight="Normal"
+                               Foreground="{DynamicResource T3Brush}"
+                               Margin="{DynamicResource PickerStatusGap}" />
+                </StackPanel>
+                <TextBlock Text="{Binding AheadBehind}"
+                           Margin="{DynamicResource PickerStatusGap}"
+                           VerticalAlignment="Center"
+                           FontWeight="Normal"
+                           Style="{StaticResource Dim3TextStyle}"
+                           Visibility="{Binding HasAheadBehind, Converter={StaticResource BooleanToVisibility}}" />
+                <TextBlock Text="no upstream"
+                           Margin="{DynamicResource PickerStatusGap}"
+                           VerticalAlignment="Center"
+                           FontWeight="Normal"
+                           Style="{StaticResource Dim3TextStyle}"
+                           Visibility="{Binding ShowNoUpstream, Converter={StaticResource BooleanToVisibility}}" />
+                <ui:SymbolIcon Symbol="ChevronUp12"
+                               FontSize="{DynamicResource IconSizeSmall}"
+                               Foreground="{DynamicResource T3Brush}"
+                               Margin="{DynamicResource PickerStatusGap}" />
+            </StackPanel>
+        </ui:Button>
+        <picker:PickerFlyout PlacementTarget="{Binding ElementName=ToggleButton}" Alignment="Left" />
+    </Grid>
+</UserControl>

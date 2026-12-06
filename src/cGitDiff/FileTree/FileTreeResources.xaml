@@ -1,0 +1,67 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:local="clr-namespace:cGitDiff.FileTree">
+
+    <!-- The folder row height and the file indent of the Changes tree, so every file tree looks the same. -->
+    <sys:Double x:Key="FileTreeFolderRowHeight">26</sys:Double>
+    <x:Static x:Key="FileTreeIndentWidth" Member="local:FileTreeBuilder.IndentStep" />
+
+    <!-- A folder row is not a row to pick: the list cannot focus or select it, and the button that fills it takes the click. -->
+    <Style x:Key="FileTreeFolderItemStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{themes:ThemeSharedStyle ListRowStyle}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="MinHeight" Value="{DynamicResource FileTreeFolderRowHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource ThicknessNone}" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <local:FileTreeItemStyleSelector x:Key="FileTreeItemStyleSelector" FolderStyle="{StaticResource FileTreeFolderItemStyle}" />
+
+    <!-- A flat button over the whole folder row that keeps the row's padding and hover, and never takes the focus from the list. -->
+    <Style x:Key="FileTreeFolderButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Background" Value="{DynamicResource TransparentHitTestBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource ListRowPadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The folder row of the Changes tree: a folder icon and the full folder path. -->
+    <DataTemplate DataType="{x:Type local:FileTreeFolderRow}">
+        <Button Style="{StaticResource FileTreeFolderButtonStyle}"
+                Command="{Binding ToggleCommand}"
+                CommandParameter="{Binding}"
+                AutomationProperties.Name="{Binding Name}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ui:SymbolIcon Symbol="Folder24"
+                               FontSize="{DynamicResource IconSizeSmall}"
+                               VerticalAlignment="Center"
+                               Margin="{DynamicResource ThicknessRightMd}" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Name}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Style="{DynamicResource SecondaryTextStyle}" />
+            </Grid>
+        </Button>
+    </DataTemplate>
+
+</ResourceDictionary>

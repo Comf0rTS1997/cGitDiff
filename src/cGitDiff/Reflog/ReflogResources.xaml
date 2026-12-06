@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Columns of the reflog list: the header row and every row share them. -->
+    <GridLength x:Key="ReflogTimeColumnWidth">110</GridLength>
+    <GridLength x:Key="ReflogActionColumnWidth">150</GridLength>
+    <GridLength x:Key="ReflogMoveColumnWidth">170</GridLength>
+    <sys:Double x:Key="ReflogRefBoxWidth">240</sys:Double>
+
+</ResourceDictionary>

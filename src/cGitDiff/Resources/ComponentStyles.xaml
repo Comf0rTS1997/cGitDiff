@@ -1,0 +1,403 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:converters="clr-namespace:cGitDiff.Converters"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes">
+
+    <!-- ControlStyles comes with this dictionary, so the BasedOn of a shared style finds the override of its control without a lookup across dictionaries. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ControlStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- The demo's shared components as keyed styles; views name one instead of improvising their own. -->
+
+    <!-- Avatar palette (demo AV_COLORS): the same in every theme. -->
+    <SolidColorBrush x:Key="AvatarPalette0Brush" Color="#FF0F6CBD" />
+    <SolidColorBrush x:Key="AvatarPalette1Brush" Color="#FFC239B3" />
+    <SolidColorBrush x:Key="AvatarPalette2Brush" Color="#FF038387" />
+    <SolidColorBrush x:Key="AvatarPalette3Brush" Color="#FFCA5010" />
+    <SolidColorBrush x:Key="AvatarPalette4Brush" Color="#FF8764B8" />
+    <SolidColorBrush x:Key="AvatarPalette5Brush" Color="#FF498205" />
+    <SolidColorBrush x:Key="AvatarForegroundBrush" Color="#FFFFFFFF" />
+    <converters:ConverterAvatarInitials x:Key="AvatarInitialsConverter" />
+    <converters:ConverterAvatarColor x:Key="AvatarColorConverter" />
+
+    <!-- .sep: the 1 px divider between toolbar groups. -->
+    <Style x:Key="ToolbarSeparatorStyle" TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="{DynamicResource ToolbarSeparatorWidth}" />
+        <Setter Property="Height" Value="{DynamicResource ToolbarSeparatorHeight}" />
+        <Setter Property="Margin" Value="{DynamicResource ToolbarSeparatorMargin}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+
+    <!-- .btn.small, .btn.small.subtle, .btn.small.accent: 24 px, 12 px text, 12 px icons like the demo's ic sm. -->
+    <Style x:Key="BtnSmallStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Setter Property="Height" Value="{DynamicResource ControlHeightSmall}" />
+        <Setter Property="Padding" Value="{DynamicResource ControlPaddingSmall}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Style.Resources>
+            <sys:Double x:Key="ButtonIconSize">12</sys:Double>
+        </Style.Resources>
+    </Style>
+
+    <Style x:Key="BtnSmallSubtleStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource BtnSmallStyle}">
+        <Setter Property="Appearance" Value="Transparent" />
+    </Style>
+
+    <Style x:Key="BtnSmallAccentStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource BtnSmallStyle}">
+        <Setter Property="Appearance" Value="Primary" />
+    </Style>
+
+    <!-- .ib and .ib.sm: square icon buttons, 28 px and 22 px with a 12 px glyph. -->
+    <Style x:Key="IbStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Setter Property="Appearance" Value="Transparent" />
+        <Setter Property="Width" Value="{DynamicResource IconButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource IconButtonSize}" />
+        <Setter Property="Padding" Value="{DynamicResource ThicknessNone}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="IbSmStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource IbStyle}">
+        <Setter Property="Width" Value="{DynamicResource IconButtonSmallSize}" />
+        <Setter Property="Height" Value="{DynamicResource IconButtonSmallSize}" />
+        <Style.Resources>
+            <sys:Double x:Key="ButtonIconSize">12</sys:Double>
+        </Style.Resources>
+    </Style>
+
+    <!-- .seg: a sel-colored tray with 24 px segments; the picked segment is a raised card, never the solid accent. -->
+    <Style x:Key="SegContainerStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource SelBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RRadius}" />
+        <Setter Property="Padding" Value="{DynamicResource SegmentContainerPadding}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <ControlTemplate x:Key="SegTemplate" TargetType="{x:Type ToggleButton}">
+        <Border x:Name="Root"
+                Background="Transparent"
+                CornerRadius="{DynamicResource RadiusSegment}"
+                SnapsToDevicePixels="True">
+            <ContentPresenter Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              RecognizesAccessKey="True"
+                              TextElement.Foreground="{TemplateBinding Foreground}" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource CardSolidBrush}" />
+                <Setter TargetName="Root" Property="Effect" Value="{DynamicResource SegOnShadowEffect}" />
+                <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource TdisBrush}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="SegRadioTemplate" TargetType="{x:Type RadioButton}">
+        <Border x:Name="Root"
+                Background="Transparent"
+                CornerRadius="{DynamicResource RadiusSegment}"
+                SnapsToDevicePixels="True">
+            <ContentPresenter Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              RecognizesAccessKey="True"
+                              TextElement.Foreground="{TemplateBinding Foreground}" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource CardSolidBrush}" />
+                <Setter TargetName="Root" Property="Effect" Value="{DynamicResource SegOnShadowEffect}" />
+                <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource TdisBrush}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="SegStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Height" Value="{DynamicResource SegmentHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource SegmentPadding}" />
+        <Setter Property="Margin" Value="{DynamicResource SegmentMargin}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Template" Value="{StaticResource SegTemplate}" />
+    </Style>
+
+    <Style x:Key="SegRadioStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="Height" Value="{DynamicResource SegmentHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource SegmentPadding}" />
+        <Setter Property="Margin" Value="{DynamicResource SegmentMargin}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Template" Value="{StaticResource SegRadioTemplate}" />
+    </Style>
+
+    <!-- .vsplit and .hsplit: an invisible hit strip; the visible line is the pane's own divider border. -->
+    <Style x:Key="PaneSplitterStyle" TargetType="{x:Type GridSplitter}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="ShowsPreview" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GridSplitter}">
+                    <Border Background="{TemplateBinding Background}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- .vsplit: the 5 px hit strip that overlaps the two panes beside it. -->
+    <Style x:Key="PaneVSplitStyle" TargetType="{x:Type GridSplitter}" BasedOn="{StaticResource PaneSplitterStyle}">
+        <Setter Property="Width" Value="{DynamicResource PaneSplitterWidth}" />
+        <Setter Property="Margin" Value="{DynamicResource PaneVSplitMargin}" />
+    </Style>
+
+    <!-- .hsplit: the 5 px hit strip that overlaps the two panes above and below it. -->
+    <Style x:Key="PaneHSplitStyle" TargetType="{x:Type GridSplitter}" BasedOn="{StaticResource PaneSplitterStyle}">
+        <Setter Property="Height" Value="{DynamicResource PaneSplitterWidth}" />
+        <Setter Property="Margin" Value="{DynamicResource PaneHSplitMargin}" />
+    </Style>
+
+    <!-- select at 24 to 30 px: the padding leaves room for the arrow and the text is not clipped. -->
+    <Style x:Key="ComboBoxSmallStyle" TargetType="{x:Type ComboBox}" BasedOn="{themes:ThemeWpfUiStyle ComboBox/ComboBox, {x:Type ComboBox}}">
+        <Setter Property="Padding" Value="{DynamicResource ComboBoxSmallPadding}" />
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeightSmall}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- The 18 px logo of a window's title bar; every title bar gets a new icon, because one element has one parent. -->
+    <ui:ImageIcon x:Key="TitleBarLogoIcon"
+                  x:Shared="False"
+                  Source="pack://application:,,,/cGitDiff;component/Assets/AppIcon32.png"
+                  Width="{DynamicResource TitleBarLogoSize}"
+                  Height="{DynamicResource TitleBarLogoSize}" />
+
+    <!-- The title bar of a window that opens beside the main one: the logo, close, and maximize. -->
+    <Style x:Key="SecondaryTitleBarStyle" TargetType="{x:Type ui:TitleBar}" BasedOn="{StaticResource {x:Type ui:TitleBar}}">
+        <Setter Property="Height" Value="{DynamicResource SecondaryTitleBarHeight}" />
+        <Setter Property="Icon" Value="{DynamicResource TitleBarLogoIcon}" />
+        <Setter Property="ShowMinimize" Value="False" />
+        <Setter Property="ShowMaximize" Value="True" />
+    </Style>
+
+    <!-- The title bar of a fixed-size window: the logo and close. -->
+    <Style x:Key="DialogTitleBarStyle" TargetType="{x:Type ui:TitleBar}" BasedOn="{StaticResource SecondaryTitleBarStyle}">
+        <Setter Property="ShowMaximize" Value="False" />
+        <Setter Property="CanMaximize" Value="False" />
+    </Style>
+
+    <!-- .ph and its h2. -->
+    <Style x:Key="PageHeaderStyle" TargetType="{x:Type Border}">
+        <Setter Property="MinHeight" Value="{DynamicResource PageHeaderMinHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource PageHeaderPadding}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource StrokeBottom}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    </Style>
+
+    <Style x:Key="PageTitleStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{DynamicResource FontDisplayFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizePageTitle}" />
+        <Setter Property="FontWeight" Value="{DynamicResource FontWeightStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <!-- .ht th: a 30 px column header row; the Border style carries the text look to its TextBlocks. -->
+    <Style x:Key="TableHeaderStyle" TargetType="{x:Type Border}">
+        <Setter Property="Height" Value="{DynamicResource TableHeaderHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource TableHeaderPadding}" />
+        <Setter Property="Background" Value="{DynamicResource LayerSolidBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource StrokeBottom}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource T2Brush}" />
+    </Style>
+
+    <Style x:Key="TableHeaderTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- .gh: a 30 px group header, 12 px semibold. -->
+    <Style x:Key="GroupHeaderStyle" TargetType="{x:Type Border}">
+        <Setter Property="Height" Value="{DynamicResource GroupHeaderHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource GroupHeaderPadding}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="TextElement.FontWeight" Value="{DynamicResource FontWeightStrong}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource T2Brush}" />
+    </Style>
+
+    <Style x:Key="GroupHeaderTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="FontWeight" Value="{DynamicResource FontWeightStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- .av: a 20 px circle with the initials of a name on a color picked by the name's hash. Content is the name. -->
+    <DataTemplate x:Key="AvatarTemplate">
+        <Border Width="{DynamicResource AvatarSize}"
+                Height="{DynamicResource AvatarSize}"
+                Background="{Binding Converter={StaticResource AvatarColorConverter}}"
+                CornerRadius="{DynamicResource RadiusAvatar}">
+            <TextBlock HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="{DynamicResource AvatarFontSize}"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource AvatarForegroundBrush}"
+                       Text="{Binding Converter={StaticResource AvatarInitialsConverter}}" />
+        </Border>
+    </DataTemplate>
+
+    <!-- .st: an 18 px status tile. Set Tag to the letter (M A D R C U ?); the child TextBlock shows it. -->
+    <Style x:Key="StatusBadgeStyle" TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="{DynamicResource StatusBadgeSize}" />
+        <Setter Property="Height" Value="{DynamicResource StatusBadgeSize}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RRadius}" />
+        <Setter Property="Background" Value="{DynamicResource SelBrush}" />
+        <Setter Property="TextElement.FontFamily" Value="{DynamicResource MonoFontFamily}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeBadge}" />
+        <Setter Property="TextElement.FontWeight" Value="Bold" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource T2Brush}" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="M">
+                <Setter Property="Background" Value="{DynamicResource StatusModifiedSoftBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource StatusModifiedBrush}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="A">
+                <Setter Property="Background" Value="{DynamicResource OkSoftBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource OkBrush}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="D">
+                <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerBrush}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="R">
+                <Setter Property="Background" Value="{DynamicResource StatusRenamedSoftBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource StatusRenamedBrush}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="C">
+                <Setter Property="Background" Value="{DynamicResource StatusRenamedSoftBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource StatusRenamedBrush}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="U">
+                <Setter Property="Background" Value="{DynamicResource DangerFillBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource OnDangerFillBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The progress bar of the status bar: 110 by 3 under its label. -->
+    <Style x:Key="StatusProgressStyle" TargetType="{x:Type ProgressBar}" BasedOn="{StaticResource {x:Type ProgressBar}}">
+        <Setter Property="Width" Value="{DynamicResource StatusProgressWidth}" />
+        <Setter Property="Height" Value="{DynamicResource StatusProgressHeight}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- kbd: a keycap with a 2 px bottom edge; the child TextBlock inherits the 11 px secondary text. -->
+    <Style x:Key="KbdStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KbdBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RRadius}" />
+        <Setter Property="Padding" Value="{DynamicResource KbdPadding}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeSmall}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource T2Brush}" />
+    </Style>
+
+    <!-- .li: the 30 px list row, named so a list can ask for it; every ListBoxItem already wears it implicitly. -->
+    <Style x:Key="ListRowStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource {x:Type ListBoxItem}}" />
+
+    <!-- The list row without the accent bar of a selected row, for the palette and the git log. -->
+    <Style x:Key="ListRowPlainStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="themes:ThemeListRow.ShowsBar" Value="False" />
+    </Style>
+
+    <!-- A stroke icon drawn from one of the IconGeometries: set Data, and the stroke takes the text color around it. -->
+    <Style x:Key="PathIconStyle" TargetType="{x:Type Path}">
+        <Setter Property="Width" Value="{DynamicResource IconPathSize}" />
+        <Setter Property="Height" Value="{DynamicResource IconPathSize}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource IconPathStroke}" />
+        <Setter Property="Stroke" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="Stretch" Value="None" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="False" />
+    </Style>
+
+    <!-- ic sm: the same icon at 12 px. -->
+    <Style x:Key="PathIconSmStyle" TargetType="{x:Type Path}" BasedOn="{StaticResource PathIconStyle}">
+        <Setter Property="LayoutTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="0.75" ScaleY="0.75" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- .empty: a centered block with a display-font title. -->
+    <Style x:Key="EmptyStatePanelStyle" TargetType="{x:Type StackPanel}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="{DynamicResource EmptyStatePadding}" />
+    </Style>
+
+    <Style x:Key="EmptyStateTitleStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{DynamicResource FontDisplayFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizePageTitle}" />
+        <Setter Property="FontWeight" Value="{DynamicResource FontWeightStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="{DynamicResource ThicknessBottomSm}" />
+    </Style>
+
+    <Style x:Key="EmptyStateTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Text: .dim3 (meta text), .field > label and the field's hint and error lines. -->
+    <Style x:Key="Dim3TextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource T3Brush}" />
+    </Style>
+
+    <Style x:Key="FieldLabelStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+        <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+    </Style>
+
+    <Style x:Key="FieldErrorTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+</ResourceDictionary>

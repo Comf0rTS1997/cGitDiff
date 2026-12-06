@@ -1,0 +1,82 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:local="clr-namespace:cGitDiff.Stash">
+
+    <sys:Double x:Key="StashChangesDialogContentWidth">1052</sys:Double>
+    <sys:Double x:Key="StashChangesDialogHeight">520</sys:Double>
+    <GridLength x:Key="StashFileListWidth">240</GridLength>
+    <sys:Double x:Key="StashBadgeSize">12</sys:Double>
+    <sys:Double x:Key="StashBadgeFontSize">9</sys:Double>
+    <Thickness x:Key="StashBadgePadding">3,0,3,0</Thickness>
+    <CornerRadius x:Key="StashBadgeRadius">6</CornerRadius>
+
+    <!-- The status bar icon in the 16 box of the demo's stroke icons: a body, and a lid hinged at its right end. -->
+    <Geometry x:Key="StashBinBodyGeometry">M2,6.5 V12.5 A1,1 0 0 0 3,13.5 H13 A1,1 0 0 0 14,12.5 V6.5 M6,9.5 H10</Geometry>
+    <Geometry x:Key="StashBinLidGeometry">M2,2.5 H14 A1,1 0 0 1 15,3.5 V5.5 A1,1 0 0 1 14,6.5 H2 A1,1 0 0 1 1,5.5 V3.5 A1,1 0 0 1 2,2.5 Z</Geometry>
+    <sys:Double x:Key="StashBinIconSize">12</sys:Double>
+    <sys:Double x:Key="StashBinHingeX">14</sys:Double>
+    <sys:Double x:Key="StashBinHingeY">6.5</sys:Double>
+    <Rect x:Key="StashBinMouthBounds">2.5,6.5,11,1</Rect>
+
+    <!-- The lid: opens fast with an ease-out, closes with an ease-in and a tiny press into the body before it rests. -->
+    <sys:Double x:Key="StashLidOpenAngle">38</sys:Double>
+    <sys:Double x:Key="StashLidClosedAngle">0</sys:Double>
+    <sys:Double x:Key="StashLidSettleAngle">-2.5</sys:Double>
+    <Duration x:Key="StashLidOpenDuration">0:0:0.15</Duration>
+    <KeyTime x:Key="StashLidCloseTime">0:0:0.12</KeyTime>
+    <KeyTime x:Key="StashLidSettleTime">0:0:0.17</KeyTime>
+    <KeyTime x:Key="StashLidRestTime">0:0:0.22</KeyTime>
+    <sys:TimeSpan x:Key="StashShakeDelay">0:0:0.22</sys:TimeSpan>
+    <CubicEase x:Key="StashLidOpenEase" EasingMode="EaseOut" />
+    <CubicEase x:Key="StashLidCloseEase" EasingMode="EaseIn" />
+    <SineEase x:Key="StashLidSettleEase" EasingMode="EaseOut" />
+    <SineEase x:Key="StashLidRestEase" EasingMode="EaseInOut" />
+
+    <!-- The shake: a rotation of the whole icon that swings from side to side and dies away within 350 ms. -->
+    <sys:Double x:Key="StashShakeAngle1">6</sys:Double>
+    <sys:Double x:Key="StashShakeAngle2">-4.2</sys:Double>
+    <sys:Double x:Key="StashShakeAngle3">2.6</sys:Double>
+    <sys:Double x:Key="StashShakeAngle4">-1.4</sys:Double>
+    <sys:Double x:Key="StashShakeAngle5">0.6</sys:Double>
+    <sys:Double x:Key="StashShakeAngleRest">0</sys:Double>
+    <KeyTime x:Key="StashShakeTime1">0:0:0.05</KeyTime>
+    <KeyTime x:Key="StashShakeTime2">0:0:0.12</KeyTime>
+    <KeyTime x:Key="StashShakeTime3">0:0:0.19</KeyTime>
+    <KeyTime x:Key="StashShakeTime4">0:0:0.25</KeyTime>
+    <KeyTime x:Key="StashShakeTime5">0:0:0.30</KeyTime>
+    <KeyTime x:Key="StashShakeTimeRest">0:0:0.35</KeyTime>
+    <SineEase x:Key="StashShakeEase" EasingMode="EaseInOut" />
+
+    <!-- The same swing as it runs after the lid has closed, so one storyboard can do both and still start from wherever the icon is. -->
+    <KeyTime x:Key="StashShakeLateTime1">0:0:0.27</KeyTime>
+    <KeyTime x:Key="StashShakeLateTime2">0:0:0.34</KeyTime>
+    <KeyTime x:Key="StashShakeLateTime3">0:0:0.41</KeyTime>
+    <KeyTime x:Key="StashShakeLateTime4">0:0:0.47</KeyTime>
+    <KeyTime x:Key="StashShakeLateTime5">0:0:0.52</KeyTime>
+    <KeyTime x:Key="StashShakeLateTimeRest">0:0:0.57</KeyTime>
+
+    <!-- The paper ball in the 32 box: a faceted outline, creases and two shaded facets, all in theme brushes where it is drawn. -->
+    <sys:Double x:Key="StashTossBallSize">40</sys:Double>
+    <sys:Double x:Key="StashTossBallBox">32</sys:Double>
+    <sys:Double x:Key="StashTossBallStroke">1.4</sys:Double>
+    <sys:Double x:Key="StashTossBallCreaseStroke">0.9</sys:Double>
+    <sys:Double x:Key="StashTossBallShadeOpacity">0.28</sys:Double>
+    <Geometry x:Key="StashTossBallOutlineGeometry">M16,2 L21.7,4.9 L28.1,7.2 L28.8,14 L29.8,20.5 L24.5,24.5 L20.6,30.3 L14,28.8 L7.5,27.7 L4.9,21.7 L1,16 L4.4,10.1 L7.5,4.3 L14,3.7 Z</Geometry>
+    <Geometry x:Key="StashTossBallCreaseGeometry">M21.7,4.9 L17,12 L22,17 L24.5,24.5 M7.5,4.3 L12,11 L9,17 L4.9,21.7 M14,28.8 L15,20 L12,16 L9,17 M28.1,7.2 L22,10 L17,12 M1,16 L9,17 M29.8,20.5 L22,17</Geometry>
+    <Geometry x:Key="StashTossBallShadeGeometry">M16,2 L21.7,4.9 L17,12 L14,3.7 Z M22,17 L24.5,24.5 L20.6,30.3 L15,20 Z M9,17 L4.9,21.7 L7.5,27.7 L14,28.8 L15,20 L12,16 Z</Geometry>
+
+    <!-- The acrylic cover over the rows of a stash while git works: part of the smoke of a dialog, the grain of Windows acrylic and a ring that fits in one row. -->
+    <sys:Double x:Key="StashTossCoverTintOpacity">0.6</sys:Double>
+    <sys:Double x:Key="StashTossCoverGrainOpacity">0.03</sys:Double>
+    <sys:Double x:Key="StashTossCoverRingSize">18</sys:Double>
+
+    <DataTemplate DataType="{x:Type local:StashCreateDialogViewModel}">
+        <local:StashCreateDialogContent />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:StashChangesDialogViewModel}">
+        <local:StashChangesDialogContent />
+    </DataTemplate>
+
+</ResourceDictionary>

@@ -1,0 +1,84 @@
+<UserControl x:Class="cGitDiff.Changes.ChangesCommitBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Border Padding="{DynamicResource ChangesCommitBoxPadding}"
+            BorderThickness="{DynamicResource StrokeTop}"
+            BorderBrush="{DynamicResource DividerBrush}">
+        <StackPanel>
+            <Grid Margin="{DynamicResource ThicknessBottomMd}">
+                <TextBlock Text="{Binding MessageLabel}"
+                           Style="{StaticResource SecondaryTextStyle}" />
+                <TextBlock Text="{Binding SummaryCounter}"
+                           HorizontalAlignment="Right"
+                           Style="{StaticResource ChangesSummaryCounterStyle}" />
+            </Grid>
+            <ui:TextBox x:Name="SummaryBox"
+                        PlaceholderText="{Binding SummaryPlaceholder}"
+                        Margin="{DynamicResource ThicknessBottomMd}"
+                        Text="{Binding Summary, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="Commit summary" />
+            <TextBlock Text="{Binding SummaryRequiredHint}"
+                       Margin="{DynamicResource ThicknessBottomMd}"
+                       Style="{StaticResource ChangesSummaryHintStyle}"
+                       Visibility="{Binding ShowsSummaryRequired, Converter={StaticResource BooleanToVisibility}}" />
+            <ui:TextBox PlaceholderText="Description"
+                        Margin="{DynamicResource ThicknessBottomMd}"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        MinHeight="{DynamicResource TextAreaMinHeight}"
+                        MaxLines="{StaticResource ChangesDescriptionLines}"
+                        VerticalScrollBarVisibility="Auto"
+                        Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="Commit description" />
+            <WrapPanel Margin="{DynamicResource ThicknessBottomMd}">
+                <CheckBox Content="Amend"
+                          FontSize="{DynamicResource FontSizeRow}"
+                          Margin="{DynamicResource ChangesOptionMargin}"
+                          IsChecked="{Binding IsAmend, Mode=OneWay}"
+                          Command="{Binding ToggleAmendCommand}" />
+                <CheckBox Content="Sign-off"
+                          FontSize="{DynamicResource FontSizeRow}"
+                          Margin="{DynamicResource ChangesOptionMargin}"
+                          IsChecked="{Binding SignOff}" />
+                <CheckBox Content="Skip hooks"
+                          FontSize="{DynamicResource FontSizeRow}"
+                          ToolTip="Skip the pre-commit and commit-msg hooks (git commit --no-verify)"
+                          IsChecked="{Binding NoVerify}" />
+            </WrapPanel>
+            <Grid ToolTip="{Binding ToolTipText}"
+                  ToolTipService.ShowOnDisabled="True">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:Button HorizontalAlignment="Stretch"
+                           Appearance="Primary"
+                           CornerRadius="{DynamicResource ChangesSplitLeftRadius}"
+                           Icon="{Binding ButtonIcon}"
+                           Command="{Binding CommitCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding ButtonText}" TextTrimming="CharacterEllipsis" />
+                        <ui:SymbolIcon Symbol="LockClosed16"
+                                       FontSize="{DynamicResource IconSizeSmall}"
+                                       Margin="{DynamicResource ThicknessLeftMd}"
+                                       ToolTip="This branch is protected"
+                                       Visibility="{Binding IsProtectedBranch, Converter={StaticResource BooleanToVisibility}}" />
+                    </StackPanel>
+                </ui:Button>
+                <Border Grid.Column="1"
+                        Width="{DynamicResource StrokeWidth}"
+                        Background="{DynamicResource SplitDividerBrush}" />
+                <ui:Button x:Name="ModeButton"
+                           Grid.Column="2"
+                           Appearance="Primary"
+                           Width="{DynamicResource ChangesSplitDropdownWidth}"
+                           CornerRadius="{DynamicResource ChangesSplitRightRadius}"
+                           Icon="{ui:SymbolIcon ChevronDown16}"
+                           ToolTip="More commit options"
+                           AutomationProperties.Name="More commit options" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

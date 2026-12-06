@@ -1,0 +1,150 @@
+<UserControl x:Class="cGitDiff.Diff.DiffImagePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:cGitDiff.Diff">
+    <UserControl.Resources>
+        <local:DiffSwipeLineMargin x:Key="SwipeLineMargin" />
+    </UserControl.Resources>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{DynamicResource ThicknessXxl}" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+            <Border Style="{StaticResource SegContainerStyle}"
+                    HorizontalAlignment="Center"
+                    Margin="{DynamicResource ThicknessBottomMd}"
+                    Visibility="{Binding HasBothImages, Converter={StaticResource BooleanToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource SegRadioStyle}"
+                                 GroupName="DiffImageMode"
+                                 Content="Side by side"
+                                 IsChecked="{Binding IsSideBySide, Mode=OneWay}"
+                                 Command="{Binding SetImageModeCommand}"
+                                 CommandParameter="{x:Static local:DiffImageMode.SideBySide}" />
+                    <RadioButton Style="{StaticResource SegRadioStyle}"
+                                 GroupName="DiffImageMode"
+                                 Content="Swipe"
+                                 IsChecked="{Binding IsSwipe, Mode=OneWay}"
+                                 Command="{Binding SetImageModeCommand}"
+                                 CommandParameter="{x:Static local:DiffImageMode.Swipe}" />
+                    <RadioButton Style="{StaticResource SegRadioStyle}"
+                                 GroupName="DiffImageMode"
+                                 Content="Onion skin"
+                                 IsChecked="{Binding IsOnionSkin, Mode=OneWay}"
+                                 Command="{Binding SetImageModeCommand}"
+                                 CommandParameter="{x:Static local:DiffImageMode.OnionSkin}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Visibility="{Binding IsSideBySide, Converter={StaticResource BooleanToVisibility}}">
+                <StackPanel Margin="{StaticResource DiffImagePairGap}"
+                            Visibility="{Binding OldImage, Converter={StaticResource NullToVisibility}}">
+                    <Border Style="{StaticResource DiffImageOutlineStyle}"
+                            BorderBrush="{DynamicResource DelMarkBrush}">
+                        <Border Style="{StaticResource DiffImageFrameStyle}">
+                            <Image Source="{Binding OldImage}"
+                                   Stretch="Uniform"
+                                   StretchDirection="DownOnly"
+                                   MaxWidth="{StaticResource DiffImageMaxWidth}"
+                                   MaxHeight="{StaticResource DiffImageMaxHeight}" />
+                        </Border>
+                    </Border>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                               HorizontalAlignment="Center"
+                               Margin="{DynamicResource ThicknessTopSm}"
+                               Text="{Binding OldImageCaption}" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding NewImage, Converter={StaticResource NullToVisibility}}">
+                    <Border Style="{StaticResource DiffImageOutlineStyle}"
+                            BorderBrush="{DynamicResource AddMarkBrush}">
+                        <Border Style="{StaticResource DiffImageFrameStyle}">
+                            <Image Source="{Binding NewImage}"
+                                   Stretch="Uniform"
+                                   StretchDirection="DownOnly"
+                                   MaxWidth="{StaticResource DiffImageMaxWidth}"
+                                   MaxHeight="{StaticResource DiffImageMaxHeight}" />
+                        </Border>
+                    </Border>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                               HorizontalAlignment="Center"
+                               Margin="{DynamicResource ThicknessTopSm}"
+                               Text="{Binding NewImageCaption}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Style="{StaticResource DiffImageFrameStyle}"
+                    HorizontalAlignment="Center"
+                    Visibility="{Binding IsSwipe, Converter={StaticResource BooleanToVisibility}}">
+                <Grid x:Name="SwipeArea">
+                    <Image Source="{Binding OldImage}"
+                           Stretch="Uniform"
+                           StretchDirection="DownOnly"
+                           MaxWidth="{StaticResource DiffImageMaxWidth}"
+                           MaxHeight="{StaticResource DiffImageMaxHeight}" />
+                    <Image Source="{Binding NewImage}"
+                           Stretch="Uniform"
+                           StretchDirection="DownOnly"
+                           MaxWidth="{StaticResource DiffImageMaxWidth}"
+                           MaxHeight="{StaticResource DiffImageMaxHeight}">
+                        <Image.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="{StaticResource DiffMaskClearColor}" Offset="{Binding SwipeFraction}" />
+                                <GradientStop Color="{StaticResource DiffMaskOpaqueColor}" Offset="{Binding SwipeFraction}" />
+                            </LinearGradientBrush>
+                        </Image.OpacityMask>
+                    </Image>
+                    <Border x:Name="SwipeLine"
+                            HorizontalAlignment="Left"
+                            Width="{StaticResource DiffSwipeLineWidth}"
+                            Background="{DynamicResource AccentBrush}"
+                            IsHitTestVisible="False">
+                        <Border.Margin>
+                            <MultiBinding Converter="{StaticResource SwipeLineMargin}">
+                                <Binding Path="SwipeFraction" />
+                                <Binding Path="ActualWidth" ElementName="SwipeArea" />
+                            </MultiBinding>
+                        </Border.Margin>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource DiffImageFrameStyle}"
+                    HorizontalAlignment="Center"
+                    Visibility="{Binding IsOnionSkin, Converter={StaticResource BooleanToVisibility}}">
+                <Grid>
+                    <Image Source="{Binding OldImage}"
+                           Stretch="Uniform"
+                           StretchDirection="DownOnly"
+                           MaxWidth="{StaticResource DiffImageMaxWidth}"
+                           MaxHeight="{StaticResource DiffImageMaxHeight}" />
+                    <Image Source="{Binding NewImage}"
+                           Opacity="{Binding SwipeFraction}"
+                           Stretch="Uniform"
+                           StretchDirection="DownOnly"
+                           MaxWidth="{StaticResource DiffImageMaxWidth}"
+                           MaxHeight="{StaticResource DiffImageMaxHeight}" />
+                </Grid>
+            </Border>
+
+            <Slider Minimum="0"
+                    Maximum="100"
+                    Width="{StaticResource DiffImageSliderWidth}"
+                    Margin="{DynamicResource ThicknessTopMd}"
+                    Value="{Binding ImageBlend}"
+                    Visibility="{Binding ShowBlend, Converter={StaticResource BooleanToVisibility}}" />
+
+            <TextBlock Style="{StaticResource PlaceholderTextStyle}"
+                       HorizontalAlignment="Center"
+                       Margin="{DynamicResource ThicknessTopMd}"
+                       Text="{Binding ImageError}"
+                       Visibility="{Binding ImageError, Converter={StaticResource NullToVisibility}}" />
+            <TextBlock Style="{StaticResource Dim3TextStyle}"
+                       FontSize="{DynamicResource FontSizeBody}"
+                       HorizontalAlignment="Center"
+                       Margin="{DynamicResource ThicknessTopMd}"
+                       Text="Binary file — rendered natively with an Image control, no text diff." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

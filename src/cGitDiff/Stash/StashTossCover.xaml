@@ -1,0 +1,19 @@
+<UserControl x:Class="cGitDiff.Stash.StashTossCover"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             IsHitTestVisible="False"
+             Focusable="False"
+             IsTabStop="False">
+    <Grid>
+        <Image x:Name="Backdrop" Stretch="Fill" />
+        <Rectangle x:Name="Tint" Fill="{DynamicResource SmokeBrush}" Opacity="{StaticResource StashTossCoverTintOpacity}" />
+        <Rectangle x:Name="Grain" Opacity="{StaticResource StashTossCoverGrainOpacity}" />
+        <Canvas>
+            <ui:ProgressRing x:Name="Ring"
+                             IsIndeterminate="True"
+                             Width="{StaticResource StashTossCoverRingSize}"
+                             Height="{StaticResource StashTossCoverRingSize}" />
+        </Canvas>
+    </Grid>
+</UserControl>

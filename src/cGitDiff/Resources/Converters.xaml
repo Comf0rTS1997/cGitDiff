@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:cGitDiff.Converters">
+
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    <converters:ConverterInverseBooleanToVisibility x:Key="InverseBooleanToVisibility" />
+    <converters:ConverterNullToVisibility x:Key="NullToVisibility" />
+    <converters:ConverterStateBarSeverity x:Key="ShellStateBarSeverity" />
+
+</ResourceDictionary>

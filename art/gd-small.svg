@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- cGitDiff — coral branch graph -->
+  <defs>
+    <linearGradient id="gd-sm-hue" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FF9268"/><stop offset="1" stop-color="#D9441F"/></linearGradient>
+    <filter id="gd-sm-shHero" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="k"/><feOffset in="k" dy="3" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.24"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.16"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#gd-sm-shHero)">
+    <path d="M64,54V200M64,180C64,120 190,156 190,100M44,54a20,20 0 1 0 40,0a20,20 0 1 0 -40,0M170,96a20,20 0 1 0 40,0a20,20 0 1 0 -40,0M44,200a20,20 0 1 0 40,0a20,20 0 1 0 -40,0" fill="none" stroke="url(#gd-sm-hue)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#FFFFFF">
+      <circle cx="64" cy="54" r="14"/>
+      <circle cx="190" cy="96" r="14"/>
+      <circle cx="64" cy="200" r="14"/>
+    </g>
+  </g>
+</svg>

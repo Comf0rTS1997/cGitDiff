@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:local="clr-namespace:cGitDiff.Conflict">
+
+    <!-- Sizes of the three-way view; the base pane is a fixed extra column that shows on demand. -->
+    <sys:Double x:Key="ConflictBasePaneWidth">360</sys:Double>
+    <sys:Double x:Key="ConflictPaneMinHeight">120</sys:Double>
+    <sys:Double x:Key="ConflictPaneMinWidth">160</sys:Double>
+    <sys:Double x:Key="ConflictFileSelectorMaxWidth">380</sys:Double>
+    <sys:Double x:Key="ConflictPaneHeaderMinHeight">38</sys:Double>
+    <sys:Double x:Key="ConflictChunkBarHeight">32</sys:Double>
+    <sys:Double x:Key="ConflictCurrentBarWidth">3</sys:Double>
+    <Thickness x:Key="ConflictPaneHeaderPadding">12,6,12,6</Thickness>
+    <Thickness x:Key="ConflictChunkBarPadding">12,4,12,4</Thickness>
+    <GridLength x:Key="ConflictResultRowHeight">1.2*</GridLength>
+
+    <!-- .cfh: the title strip of one pane (OURS, THEIRS, BASE, RESULT), with the pane divider below it. -->
+    <Style x:Key="ConflictPaneHeaderBorderStyle" TargetType="{x:Type Border}">
+        <Setter Property="MinHeight" Value="{DynamicResource ConflictPaneHeaderMinHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource ConflictPaneHeaderPadding}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource StrokeBottom}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="TextElement.FontWeight" Value="{DynamicResource FontWeightStrong}" />
+    </Style>
+
+    <DataTemplate DataType="{x:Type local:ConflictViewModel}">
+        <local:ConflictPage />
+    </DataTemplate>
+
+</ResourceDictionary>

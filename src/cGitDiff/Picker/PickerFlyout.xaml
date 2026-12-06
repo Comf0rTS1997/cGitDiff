@@ -1,0 +1,131 @@
+<UserControl x:Class="cGitDiff.Picker.PickerFlyout"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Popup x:Name="FlyoutPopup"
+           IsOpen="{Binding IsOpen, Mode=OneWay}"
+           StaysOpen="True"
+           AllowsTransparency="True"
+           PopupAnimation="None"
+           Placement="Top">
+        <Border x:Name="FlyoutRoot"
+                Width="{DynamicResource PickerFlyoutWidth}"
+                Margin="{DynamicResource PickerShadowMargin}"
+                CornerRadius="{DynamicResource R2Radius}"
+                BorderThickness="{DynamicResource StrokeAll}"
+                BorderBrush="{DynamicResource StrokeBrush}"
+                Background="{DynamicResource FlyoutBrush}"
+                Effect="{DynamicResource ShadowEffect}"
+                TextElement.Foreground="{DynamicResource T1Brush}"
+                TextElement.FontFamily="{DynamicResource FontFamily}"
+                TextElement.FontSize="{DynamicResource FontSizeRow}"
+                AutomationProperties.Name="{Binding Title}">
+            <Border.RenderTransform>
+                <TranslateTransform />
+            </Border.RenderTransform>
+            <Border.Triggers>
+                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                             From="0"
+                                             To="1"
+                                             Duration="{StaticResource PickerOpenDuration}" />
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                             From="{StaticResource PickerOpenRise}"
+                                             To="0"
+                                             Duration="{StaticResource PickerOpenDuration}" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Border.Triggers>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- The palette's bare query bar over a divider, with the .seg tray and an .ib add button at its end. -->
+                <Border Grid.Row="0"
+                        BorderThickness="{DynamicResource StrokeBottom}"
+                        BorderBrush="{DynamicResource DividerBrush}">
+                    <Grid Height="{DynamicResource PickerQueryHeight}" Margin="{DynamicResource PickerQueryEndMargin}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox x:Name="FilterBox"
+                                    Grid.Column="0"
+                                    Style="{StaticResource ShellBareInputStyle}"
+                                    Padding="{DynamicResource PickerQueryPadding}"
+                                    PlaceholderText="{Binding FilterPlaceholder}"
+                                    AutomationProperties.Name="{Binding FilterPlaceholder}"
+                                    Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}">
+                            <ui:TextBox.InputBindings>
+                                <KeyBinding Key="Down" Command="{Binding MoveDownCommand}" />
+                                <KeyBinding Key="Up" Command="{Binding MoveUpCommand}" />
+                                <KeyBinding Key="Return" Command="{Binding ActivateCommand}" />
+                            </ui:TextBox.InputBindings>
+                        </ui:TextBox>
+                        <Border Grid.Column="1"
+                                Style="{StaticResource SegContainerStyle}"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding HasTabs, Converter={StaticResource PickerBooleanToVisibility}}">
+                            <ItemsControl IsTabStop="False" ItemsSource="{Binding Tabs}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton Style="{StaticResource SegRadioStyle}"
+                                                     Focusable="False"
+                                                     Content="{Binding Title}"
+                                                     AutomationProperties.Name="{Binding Title}"
+                                                     IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                     Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                     CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <ui:Button Grid.Column="2"
+                                   Style="{StaticResource IbStyle}"
+                                   Icon="{ui:SymbolIcon Add24}"
+                                   Margin="{DynamicResource ThicknessLeftSm}"
+                                   Command="{Binding AddCommand}"
+                                   ToolTip="{Binding AddToolTip}"
+                                   AutomationProperties.Name="{Binding AddToolTip}"
+                                   Visibility="{Binding HasAdd, Converter={StaticResource PickerBooleanToVisibility}}" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <ListView x:Name="RowList"
+                              MaxHeight="{DynamicResource PickerFlyoutHeight}"
+                              Padding="{DynamicResource ThicknessSm}"
+                              BorderThickness="{DynamicResource ThicknessNone}"
+                              Background="{DynamicResource TransparentHitTestBrush}"
+                              SelectionMode="Single"
+                              ItemsSource="{Binding Items}"
+                              SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                              ItemTemplate="{StaticResource PickerRowTemplate}"
+                              ItemContainerStyle="{StaticResource PickerRowContainerStyle}"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              VirtualizingPanel.ScrollUnit="Pixel"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    <TextBlock Text="{Binding EmptyMessage}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Padding="{DynamicResource PickerEmptyPadding}"
+                               Foreground="{DynamicResource T3Brush}"
+                               Visibility="{Binding IsEmpty, Converter={StaticResource PickerBooleanToVisibility}}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Popup>
+</UserControl>

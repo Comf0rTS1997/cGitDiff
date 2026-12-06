@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Tints are off in high contrast: changes are told apart by the +/- glyph markers and system colors only. -->
+
+    <!-- Diff -->
+    <SolidColorBrush x:Key="DiffAddedLineBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="DiffRemovedLineBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="DiffAddedWordBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="DiffRemovedWordBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="DiffAddedMarkBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="DiffRemovedMarkBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="DiffModifiedGutterBrush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="DiffHunkHeaderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="DiffEmptyFillerBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="DiffCheckerTileBrush" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.15" />
+    <SolidColorBrush x:Key="DiffLineSelectionBrush" Color="{x:Static SystemColors.HighlightColor}" />
+
+    <!-- Syntax -->
+    <SolidColorBrush x:Key="SyntaxKeywordBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SyntaxTypeBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SyntaxStringBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SyntaxCommentBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="SyntaxNumberBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SyntaxTagBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SyntaxAttributeBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+
+    <!-- Blame age, newest first -->
+
+    <!-- Graph lanes, cycled -->
+    <SolidColorBrush x:Key="GraphLane0Brush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="GraphLane1Brush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="GraphLane2Brush" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="GraphLane3Brush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="GraphLane4Brush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="GraphLane5Brush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="GraphLane6Brush" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="GraphLane7Brush" Color="{x:Static SystemColors.GrayTextColor}" />
+
+    <!-- Global view -->
+    <SolidColorBrush x:Key="GlobalDefaultBranchBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="GlobalCurrentBranchBrush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="GlobalOtherBranchBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="GlobalStashBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="GlobalLostBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="GlobalUncommittedBrush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="GlobalSearchHitBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="GlobalBisectRangeBrush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="GlobalNodeFillBrush" Color="{x:Static SystemColors.WindowColor}" />
+
+    <!-- LFS locks -->
+    <SolidColorBrush x:Key="LfsLockMineBrush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="LfsLockOtherBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+
+    <!-- Bisect pills -->
+
+    <!-- Semantic -->
+    <SolidColorBrush x:Key="SemanticDangerBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SemanticDangerSoftBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="SemanticWarningBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SemanticWarningSoftBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="SemanticSuccessBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="SemanticSuccessSoftBrush" Color="{x:Static SystemColors.WindowColor}" />
+
+</ResourceDictionary>

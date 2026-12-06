@@ -1,0 +1,28 @@
+<UserControl x:Class="cGitDiff.Dialogs.DialogChoiceContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock Text="{Binding Message}"
+                   TextWrapping="Wrap"
+                   Margin="{DynamicResource ThicknessBottomMd}"
+                   Visibility="{Binding HasMessage, Converter={StaticResource BooleanToVisibility}}" />
+        <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <RadioButton GroupName="DialogChoice" IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Description}"
+                                       TextWrapping="Wrap"
+                                       Style="{StaticResource SecondaryTextStyle}"
+                                       Visibility="{Binding HasDescription, Converter={StaticResource BooleanToVisibility}}" />
+                        </StackPanel>
+                    </RadioButton>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

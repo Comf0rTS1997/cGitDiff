@@ -1,0 +1,226 @@
+<ui:FluentWindow x:Class="cGitDiff.Compare.CompareWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:local="clr-namespace:cGitDiff.Compare"
+                 xmlns:history="clr-namespace:cGitDiff.History"
+                 xmlns:filetree="clr-namespace:cGitDiff.FileTree"
+                 Title="{Binding Title}"
+                 Width="{DynamicResource CompareWindowWidth}"
+                 Height="{DynamicResource CompareWindowHeight}"
+                 MinWidth="{DynamicResource SecondaryWindowMinWidth}"
+                 MinHeight="{DynamicResource SecondaryWindowMinHeight}"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowStartupLocation="CenterScreen">
+    <ui:FluentWindow.Resources>
+
+        <!-- The heading of a group: "Only in B (n)", "Only in A (n)" or "Files changed (n)". -->
+        <DataTemplate DataType="{x:Type local:CompareGroupHeaderRow}">
+            <Border Style="{StaticResource GroupHeaderStyle}">
+                <TextBlock Text="{Binding Text}" Style="{StaticResource GroupHeaderTextStyle}" />
+            </Border>
+        </DataTemplate>
+
+        <!-- One commit on one line: a small commit icon, the short id in mono, then the subject. -->
+        <DataTemplate DataType="{x:Type local:CompareCommitRow}">
+            <Grid ToolTip="{Binding Tooltip}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Path Style="{StaticResource PathIconSmStyle}"
+                      Data="{StaticResource IconCommitGeometry}"
+                      TextElement.Foreground="{DynamicResource T3Brush}"
+                      Margin="{DynamicResource ThicknessRightMd}" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ShortSha}"
+                           Style="{StaticResource Dim3TextStyle}"
+                           FontFamily="{DynamicResource MonoFontFamily}"
+                           Margin="{DynamicResource ThicknessRightMd}"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Subject}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- One file: indented under its folder row, its status tile and the file name; the full path is in the tooltip. -->
+        <DataTemplate DataType="{x:Type local:CompareFileRow}">
+            <StackPanel Orientation="Horizontal" ToolTip="{Binding Tooltip}">
+                <Border Width="{DynamicResource FileTreeIndentWidth}" />
+                <Border Style="{StaticResource StatusBadgeStyle}" Tag="{Binding StatusLetter}" Margin="{DynamicResource ThicknessRightMd}">
+                    <TextBlock Text="{Binding StatusLetter}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- The folder rows of the files group cannot be focused or selected; every other row keeps the Compare row style. -->
+        <filetree:FileTreeItemStyleSelector x:Key="CompareRowStyleSelector"
+                                            FolderStyle="{StaticResource FileTreeFolderItemStyle}"
+                                            RowStyle="{StaticResource CompareRowItemStyle}" />
+
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="{Binding Title}" Style="{StaticResource SecondaryTitleBarStyle}" />
+
+        <Border Grid.Row="1" Style="{StaticResource PageHeaderStyle}">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Dim3TextStyle}"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding IsWorkingTree, Converter={StaticResource InverseBooleanToVisibility}}">
+                        <Run Text="{Binding MergeBaseLabel, Mode=OneWay}" /><Run Text="{Binding MergeBaseSha, Mode=OneWay}" FontFamily="{DynamicResource MonoFontFamily}" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding FilesDifferText}"
+                               Style="{StaticResource Dim3TextStyle}"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding IsWorkingTree, Converter={StaticResource BooleanToVisibility}}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="FromBox"
+                              Style="{StaticResource CompareFirstRefBoxStyle}"
+                              IsEditable="True"
+                              ItemsSource="{Binding RefChoices}"
+                              Text="{Binding FromText, UpdateSourceTrigger=PropertyChanged}"
+                              ToolTip="The first branch, tag or commit"
+                              DropDownClosed="OnRefDropDownClosed"
+                              KeyDown="OnRefKeyDown" />
+                    <Border Style="{StaticResource SegContainerStyle}"
+                            Margin="{DynamicResource ThicknessHorizontalMd}"
+                            Visibility="{Binding IsWorkingTree, Converter={StaticResource InverseBooleanToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource SegRadioStyle}"
+                                         IsChecked="{Binding IsTwoDot, Mode=OneWay}"
+                                         ToolTip="A..B · Tree of A against tree of B"
+                                         AutomationProperties.Name="A..B, tree of A against tree of B"
+                                         Command="{Binding SetTwoDotCommand}">
+                                <ui:SymbolIcon Symbol="ArrowsBidirectional24" FontSize="{DynamicResource IconSizeSmall}" />
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource SegRadioStyle}"
+                                         IsChecked="{Binding IsThreeDot, Mode=OneWay}"
+                                         ToolTip="A...B · What B changed since it split from A"
+                                         AutomationProperties.Name="A...B, what B changed since it split from A"
+                                         Command="{Binding SetThreeDotCommand}">
+                                <ui:SymbolIcon Symbol="BranchFork24" FontSize="{DynamicResource IconSizeSmall}" />
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+                    <ComboBox x:Name="ToBox"
+                              Style="{StaticResource CompareRefBoxStyle}"
+                              IsEditable="True"
+                              ItemsSource="{Binding RefChoices}"
+                              Text="{Binding ToText, UpdateSourceTrigger=PropertyChanged}"
+                              ToolTip="The second branch, tag or commit"
+                              Visibility="{Binding IsWorkingTree, Converter={StaticResource InverseBooleanToVisibility}}"
+                              DropDownClosed="OnRefDropDownClosed"
+                              KeyDown="OnRefKeyDown" />
+                    <ui:Button Style="{StaticResource IbStyle}"
+                               Icon="{ui:SymbolIcon ArrowSwap24}"
+                               ToolTip="Swap the two sides"
+                               AutomationProperties.Name="Swap the two sides"
+                               Command="{Binding SwapCommand}"
+                               Visibility="{Binding IsWorkingTree, Converter={StaticResource InverseBooleanToVisibility}}" />
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding IsWorkingTree, Converter={StaticResource BooleanToVisibility}}">
+                        <TextBlock Text="↔" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center" Margin="{DynamicResource ThicknessHorizontalMd}" />
+                        <ui:SymbolIcon Symbol="DocumentEdit24" FontSize="{DynamicResource IconSizeSmall}" Margin="{DynamicResource ThicknessRightMd}" VerticalAlignment="Center" />
+                        <TextBlock VerticalAlignment="Center">
+                            <Run Text="Uncommitted files in " /><Run Text="{Binding WorktreeName, Mode=OneWay}" FontWeight="Bold" />
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ProgressBar Grid.Row="2"
+                     Height="{DynamicResource StatusProgressHeight}"
+                     IsIndeterminate="True"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibility}}" />
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{DynamicResource CompareListPaneWidth}" MinWidth="{DynamicResource ListPaneMinWidth}" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="{DynamicResource DiffPaneMinWidth}" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="{DynamicResource StrokeRight}">
+                <!-- Standard, not Recycling: a recycled container keeps the style the selector gave its previous row. -->
+                <ListBox x:Name="RowsList"
+                         ItemsSource="{Binding Rows}"
+                         SelectedItem="{Binding SelectedRow}"
+                         ItemContainerStyleSelector="{StaticResource CompareRowStyleSelector}"
+                         PreviewMouseRightButtonDown="OnFileRightClick"
+                         ContextMenuOpening="OnFileContextMenuOpening"
+                         BorderThickness="{DynamicResource ThicknessNone}"
+                         Background="{DynamicResource TransparentHitTestBrush}"
+                         ScrollViewer.CanContentScroll="True"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Standard" />
+            </Border>
+            <Grid Grid.Column="2">
+
+                <!-- The comparison: the diff of the picked file, or why there is none. -->
+                <Grid Visibility="{Binding IsShowingCommit, Converter={StaticResource InverseBooleanToVisibility}}">
+                    <ContentControl Style="{StaticResource CompareDiffHostStyle}" Content="{Binding Diff}" />
+                    <StackPanel Style="{StaticResource EmptyStatePanelStyle}" Visibility="{Binding Error, Converter={StaticResource NullToVisibility}}">
+                        <TextBlock Text="{Binding Error}" Style="{StaticResource EmptyStateTitleStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource EmptyStatePanelStyle}" Visibility="{Binding HasNoDifferences, Converter={StaticResource BooleanToVisibility}}">
+                        <TextBlock Text="No differences" Style="{StaticResource EmptyStateTitleStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- A picked commit: its way back, then the same details pane the History page uses, here and nowhere else. -->
+                <Grid x:Name="CommitView" Visibility="{Binding IsShowingCommit, Converter={StaticResource BooleanToVisibility}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0"
+                            Height="{DynamicResource HistoryDetailsTitleHeight}"
+                            Padding="{DynamicResource HistoryDetailsTitlePadding}"
+                            Background="{DynamicResource HoverBrush}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="{DynamicResource StrokeBottom}">
+                        <DockPanel>
+                            <ui:Button x:Name="BackButton"
+                                       DockPanel.Dock="Left"
+                                       Style="{StaticResource BtnSmallSubtleStyle}"
+                                       Margin="{DynamicResource ThicknessRightMd}"
+                                       Content="Back to comparison"
+                                       Icon="{ui:SymbolIcon ArrowLeft24}"
+                                       Command="{Binding BackToComparisonCommand}"
+                                       ToolTip="Show the comparison again" />
+                            <TextBlock Text="{Binding CommitHeaderText}"
+                                       ToolTip="{Binding CommitHeaderText}"
+                                       FontFamily="{DynamicResource DisplayFontFamily}"
+                                       FontSize="{DynamicResource FontSizeBody}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </Border>
+                    <history:HistoryDetailsPane Grid.Row="1" DataContext="{Binding Commit}" />
+                </Grid>
+            </Grid>
+            <GridSplitter Grid.Column="1"
+                          Style="{StaticResource PaneVSplitStyle}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Stretch" />
+        </Grid>
+
+        <ui:SnackbarPresenter x:Name="SnackbarHost" Grid.Row="3" VerticalAlignment="Bottom" MaxWidth="{DynamicResource ToastMaxWidth}" />
+        <ui:ContentDialogHost x:Name="DialogHost" Grid.RowSpan="4" />
+    </Grid>
+</ui:FluentWindow>

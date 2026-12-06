@@ -1,0 +1,47 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Sizes of the Compare window. -->
+    <GridLength x:Key="CompareListPaneWidth">320</GridLength>
+    <sys:Double x:Key="CompareRefBoxWidth">200</sys:Double>
+    <sys:Double x:Key="CompareWorktreeRefBoxWidth">220</sys:Double>
+    <sys:Double x:Key="CompareRefBoxHeight">30</sys:Double>
+
+    <!-- The first ref box is wider when the second side is the files on disk, as in the demo. -->
+    <Style x:Key="CompareRefBoxStyle" TargetType="{x:Type ComboBox}" BasedOn="{themes:ThemeSharedStyle ComboBoxSmallStyle}">
+        <Setter Property="Width" Value="{StaticResource CompareRefBoxWidth}" />
+        <Setter Property="Height" Value="{StaticResource CompareRefBoxHeight}" />
+    </Style>
+
+    <Style x:Key="CompareFirstRefBoxStyle" TargetType="{x:Type ComboBox}" BasedOn="{StaticResource CompareRefBoxStyle}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsWorkingTree}" Value="True">
+                <Setter Property="Width" Value="{StaticResource CompareWorktreeRefBoxWidth}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The diff pane steps aside for the "No differences" state, so the demo's bare title is all that shows. -->
+    <Style x:Key="CompareDiffHostStyle" TargetType="{x:Type ContentControl}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding HasNoDifferences}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- A group header is not a row to pick; the list skips it. -->
+    <Style x:Key="CompareRowItemStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{themes:ThemeSharedStyle {x:Type ListBoxItem}}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsGroupHeader}" Value="True">
+                <Setter Property="Padding" Value="{DynamicResource ThicknessNone}" />
+                <Setter Property="IsEnabled" Value="False" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

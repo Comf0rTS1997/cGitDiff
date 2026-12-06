@@ -1,0 +1,252 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Spacing scale: every margin and padding in the app is a combination of these. -->
+    <sys:Double x:Key="SpaceNone">0</sys:Double>
+    <sys:Double x:Key="SpaceXs">2</sys:Double>
+    <sys:Double x:Key="SpaceSm">4</sys:Double>
+    <sys:Double x:Key="SpaceMd">8</sys:Double>
+    <sys:Double x:Key="SpaceLg">12</sys:Double>
+    <sys:Double x:Key="SpaceXl">16</sys:Double>
+    <sys:Double x:Key="SpaceXxl">24</sys:Double>
+    <Thickness x:Key="ThicknessNone">0</Thickness>
+    <Thickness x:Key="ThicknessXs">2</Thickness>
+    <Thickness x:Key="ThicknessSm">4</Thickness>
+    <Thickness x:Key="ThicknessMd">8</Thickness>
+    <Thickness x:Key="ThicknessLg">12</Thickness>
+    <Thickness x:Key="ThicknessXl">16</Thickness>
+    <Thickness x:Key="ThicknessXxl">24</Thickness>
+    <Thickness x:Key="ThicknessHorizontalSm">4,0,4,0</Thickness>
+    <Thickness x:Key="ThicknessHorizontalMd">8,0,8,0</Thickness>
+    <Thickness x:Key="ThicknessHorizontalLg">12,0,12,0</Thickness>
+    <Thickness x:Key="ThicknessVerticalSm">0,4,0,4</Thickness>
+    <Thickness x:Key="ThicknessVerticalMd">0,8,0,8</Thickness>
+    <Thickness x:Key="ThicknessLeftSm">4,0,0,0</Thickness>
+    <Thickness x:Key="ThicknessLeftMd">8,0,0,0</Thickness>
+    <Thickness x:Key="ThicknessRightSm">0,0,4,0</Thickness>
+    <Thickness x:Key="ThicknessRightMd">0,0,8,0</Thickness>
+    <Thickness x:Key="ThicknessTopSm">0,4,0,0</Thickness>
+    <Thickness x:Key="ThicknessTopMd">0,8,0,0</Thickness>
+    <Thickness x:Key="ThicknessBottomSm">0,0,0,4</Thickness>
+    <Thickness x:Key="ThicknessBottomMd">0,0,0,8</Thickness>
+    <Thickness x:Key="ThicknessInsetMd">8,4,8,4</Thickness>
+    <Thickness x:Key="ThicknessInsetLg">12,6,12,6</Thickness>
+
+    <!-- Strokes. -->
+    <Thickness x:Key="StrokeAll">1</Thickness>
+    <Thickness x:Key="KbdBorderThickness">1,1,1,2</Thickness>
+    <Thickness x:Key="KbdPadding">4,0,4,0</Thickness>
+    <Thickness x:Key="StrokeTop">0,1,0,0</Thickness>
+    <Thickness x:Key="StrokeBottom">0,0,0,1</Thickness>
+    <Thickness x:Key="StrokeLeft">1,0,0,0</Thickness>
+    <Thickness x:Key="StrokeRight">0,0,1,0</Thickness>
+    <sys:Double x:Key="StrokeWidth">1</sys:Double>
+
+    <!-- Corner radii. -->
+    <CornerRadius x:Key="RadiusNone">0</CornerRadius>
+    <CornerRadius x:Key="RadiusSmall">4</CornerRadius>
+    <CornerRadius x:Key="RadiusMedium">8</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">9</CornerRadius>
+    <CornerRadius x:Key="RadiusIndicator">2</CornerRadius>
+    <CornerRadius x:Key="RadiusSegment">3</CornerRadius>
+    <CornerRadius x:Key="RRadius">4</CornerRadius>
+    <CornerRadius x:Key="R2Radius">8</CornerRadius>
+
+    <!-- Fonts: Segoe UI Variable for chrome, Cascadia Mono then Consolas for code; the first three are the demo's font, display and mono properties. -->
+    <FontFamily x:Key="FontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontDisplayFamily">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="MonoFontFamily">Cascadia Mono, Cascadia Code, Consolas</FontFamily>
+    <FontFamily x:Key="ChromeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="DisplayFontFamily">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="CodeFontFamily">Cascadia Mono, Cascadia Code, Consolas</FontFamily>
+    <sys:Double x:Key="FontSizeCaption">12</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">11</sys:Double>
+    <sys:Double x:Key="FontSizeBadge">11</sys:Double>
+    <sys:Double x:Key="FontSizeBadgeSmall">10</sys:Double>
+    <sys:Double x:Key="FontSizeBody">14</sys:Double>
+    <sys:Double x:Key="FontSizeRow">13</sys:Double>
+    <sys:Double x:Key="FontSizeInput">15</sys:Double>
+    <sys:Double x:Key="FontSizePageTitle">16</sys:Double>
+    <sys:Double x:Key="FontSizeHeading">18</sys:Double>
+    <sys:Double x:Key="FontSizeSubtitle">20</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">28</sys:Double>
+    <sys:Double x:Key="FontSizeCode">12.5</sys:Double>
+    <FontWeight x:Key="FontWeightStrong">SemiBold</FontWeight>
+
+    <!-- Row heights and icon sizes. -->
+    <sys:Double x:Key="RowHeight">28</sys:Double>
+    <sys:Double x:Key="RowSize">28</sys:Double>
+    <sys:Double x:Key="CodeRowHeight">20</sys:Double>
+    <sys:Double x:Key="CodeRowSize">20</sys:Double>
+    <sys:Double x:Key="IconSizeSmall">12</sys:Double>
+    <sys:Double x:Key="IconSizeMedium">16</sys:Double>
+    <sys:Double x:Key="IconSizeLarge">20</sys:Double>
+    <sys:Double x:Key="IconSizeHero">48</sys:Double>
+    <sys:Double x:Key="ButtonIconSize">16</sys:Double>
+    <sys:Double x:Key="BadgeMinSize">18</sys:Double>
+    <sys:Double x:Key="BadgeIconMinSize">14</sys:Double>
+    <sys:Double x:Key="BadgeHeight">16</sys:Double>
+    <sys:Double x:Key="BadgeDotSize">8</sys:Double>
+    <sys:Double x:Key="PillHeight">18</sys:Double>
+
+    <!-- Controls: heights and padding of the demo's buttons, fields, list rows, headers and menus. -->
+    <sys:Double x:Key="ControlHeight">32</sys:Double>
+    <sys:Double x:Key="ControlHeightSmall">24</sys:Double>
+    <sys:Double x:Key="TextAreaMinHeight">74</sys:Double>
+    <sys:Double x:Key="CheckBoxMinWidth">0</sys:Double>
+    <sys:Double x:Key="IconPathSize">16</sys:Double>
+    <sys:Double x:Key="IconPathStroke">1.25</sys:Double>
+    <sys:Double x:Key="IconButtonSize">28</sys:Double>
+    <sys:Double x:Key="IconButtonSmallSize">22</sys:Double>
+    <sys:Double x:Key="ListRowHeight">30</sys:Double>
+    <sys:Double x:Key="ListRowBarWidth">3</sys:Double>
+    <Thickness x:Key="ListRowBarMargin">0,8,0,8</Thickness>
+    <Thickness x:Key="ListRowPadding">8,0,6,0</Thickness>
+    <Thickness x:Key="ListPadding">4</Thickness>
+    <Thickness x:Key="ControlPadding">12,6,12,6</Thickness>
+    <Thickness x:Key="ControlPaddingSmall">8,0,8,0</Thickness>
+    <Thickness x:Key="TreeRowPadding">4,6,4,6</Thickness>
+    <Thickness x:Key="FieldPadding">10,0,10,0</Thickness>
+    <sys:Double x:Key="FieldFocusBorderWidth">2</sys:Double>
+    <sys:Double x:Key="IconLabelGap">6</sys:Double>
+    <Thickness x:Key="IconLabelMargin">0,0,6,0</Thickness>
+    <Thickness x:Key="FieldMultilinePadding">10,6,10,6</Thickness>
+    <sys:Double x:Key="TitleBarButtonWidth">46</sys:Double>
+    <sys:Double x:Key="SegmentHeight">24</sys:Double>
+    <Thickness x:Key="SegmentPadding">9,0,9,0</Thickness>
+    <Thickness x:Key="SegmentContainerPadding">1,2,1,2</Thickness>
+    <Thickness x:Key="SegmentMargin">1,0,1,0</Thickness>
+    <CornerRadius x:Key="RadiusAvatar">10</CornerRadius>
+    <sys:Double x:Key="PageHeaderMinHeight">48</sys:Double>
+    <Thickness x:Key="PageHeaderPadding">12,8,12,8</Thickness>
+    <sys:Double x:Key="TableHeaderHeight">30</sys:Double>
+    <Thickness x:Key="TableHeaderPadding">8,0,8,0</Thickness>
+    <sys:Double x:Key="GroupHeaderHeight">30</sys:Double>
+    <Thickness x:Key="GroupHeaderPadding">6,0,6,0</Thickness>
+    <sys:Double x:Key="AvatarSize">20</sys:Double>
+    <sys:Double x:Key="AvatarFontSize">10</sys:Double>
+    <sys:Double x:Key="StatusBadgeSize">18</sys:Double>
+    <sys:Double x:Key="SplitterHitSize">5</sys:Double>
+    <Thickness x:Key="EmptyStatePadding">40</Thickness>
+    <sys:Double x:Key="MenuMinWidth">220</sys:Double>
+    <sys:Double x:Key="MenuItemHeight">32</sys:Double>
+    <Thickness x:Key="MenuPadding">4</Thickness>
+    <Thickness x:Key="MenuItemPadding">10,0,10,0</Thickness>
+    <Thickness x:Key="MenuHeaderPadding">10,6,10,2</Thickness>
+    <Thickness x:Key="MenuSeparatorMargin">-4,4,-4,4</Thickness>
+    <Thickness x:Key="MenuIconMargin">0,0,10,0</Thickness>
+    <Thickness x:Key="MenuShortcutMargin">20,0,0,0</Thickness>
+    <Thickness x:Key="MenuShadowThickness">30</Thickness>
+    <Thickness x:Key="MenuSubmenuMargin">12,10,12,30</Thickness>
+    <sys:Double x:Key="MenuSubmenuVerticalOffset">-20</sys:Double>
+    <sys:Double x:Key="MenuMaxHeight">640</sys:Double>
+    <sys:Double x:Key="ScrollBarSize">12</sys:Double>
+
+    <!-- Title bar and command bar. -->
+    <sys:Double x:Key="TitleBarHeight">40</sys:Double>
+    <sys:Double x:Key="TitleBarLogoSize">18</sys:Double>
+    <sys:Double x:Key="SecondaryTitleBarHeight">32</sys:Double>
+    <Thickness x:Key="TitleBarLogoMargin">0,0,10,0</Thickness>
+    <Thickness x:Key="TitleBarPadding">12,0,0,0</Thickness>
+    <sys:Double x:Key="CommandBarHeight">44</sys:Double>
+    <Thickness x:Key="CommandBarPadding">8,0,8,0</Thickness>
+    <sys:Double x:Key="ToolbarButtonSize">32</sys:Double>
+    <Thickness x:Key="ToolbarButtonMargin">1,0,1,0</Thickness>
+    <Thickness x:Key="ToolbarButtonPadding">0</Thickness>
+    <sys:Double x:Key="ToolbarSeparatorWidth">1</sys:Double>
+    <sys:Double x:Key="ToolbarSeparatorHeight">18</sys:Double>
+    <Thickness x:Key="ToolbarSeparatorMargin">6,0,6,0</Thickness>
+    <Thickness x:Key="ViewTabPadding">12,0,12,0</Thickness>
+    <sys:Double x:Key="ViewTabHeight">36</sys:Double>
+    <sys:Double x:Key="ViewTabIndicatorHeight">3</sys:Double>
+    <Thickness x:Key="ViewTabIndicatorMargin">12,0,12,0</Thickness>
+
+    <!-- State bar. -->
+    <Thickness x:Key="StateBarMargin">8,0,8,6</Thickness>
+
+    <!-- Status bar. -->
+    <sys:Double x:Key="StatusBarHeight">30</sys:Double>
+    <Thickness x:Key="StatusBarPadding">14,0,14,0</Thickness>
+    <sys:Double x:Key="StatusButtonHeight">24</sys:Double>
+    <Thickness x:Key="StatusButtonPadding">8,0,8,0</Thickness>
+    <sys:Double x:Key="StatusProgressWidth">110</sys:Double>
+    <sys:Double x:Key="StatusProgressHeight">3</sys:Double>
+    <sys:Double x:Key="ProgressMaximum">100</sys:Double>
+
+    <!-- Panes and splitters. -->
+    <sys:Double x:Key="PaneMinWidth">220</sys:Double>
+    <sys:Double x:Key="ListPaneDefaultWidth">340</sys:Double>
+    <sys:Double x:Key="ListPaneMinWidth">240</sys:Double>
+    <sys:Double x:Key="DiffPaneMinWidth">360</sys:Double>
+    <sys:Double x:Key="DetailsPaneMinHeight">160</sys:Double>
+    <sys:Double x:Key="PaneSplitterWidth">5</sys:Double>
+    <Thickness x:Key="PaneVSplitMargin">-2,0,-3,0</Thickness>
+    <Thickness x:Key="PaneHSplitMargin">0,-3,0,-2</Thickness>
+    <Thickness x:Key="ComboBoxSmallPadding">8,0,0,0</Thickness>
+    <sys:Double x:Key="GitLogDrawerHeight">190</sys:Double>
+    <sys:Double x:Key="GitLogDrawerMinHeight">120</sys:Double>
+
+    <!-- Windows. -->
+    <sys:Double x:Key="ShellWindowWidth">1280</sys:Double>
+    <sys:Double x:Key="ShellWindowHeight">800</sys:Double>
+    <sys:Double x:Key="ShellWindowMinWidth">800</sys:Double>
+    <sys:Double x:Key="ShellWindowMinHeight">520</sys:Double>
+    <sys:Double x:Key="SecondaryWindowWidth">960</sys:Double>
+    <sys:Double x:Key="SecondaryWindowHeight">680</sys:Double>
+    <sys:Double x:Key="SecondaryWindowMinWidth">640</sys:Double>
+    <sys:Double x:Key="SecondaryWindowMinHeight">420</sys:Double>
+    <sys:Double x:Key="AskPassWindowWidth">460</sys:Double>
+    <sys:Double x:Key="CompareWindowWidth">980</sys:Double>
+    <sys:Double x:Key="CompareWindowHeight">620</sys:Double>
+    <sys:Double x:Key="RepoSettingsWindowWidth">820</sys:Double>
+    <sys:Double x:Key="RepoSettingsWindowHeight">560</sys:Double>
+
+    <!-- Dialogs, toasts, flyouts and the palette. -->
+    <sys:Double x:Key="DialogMaxWidth">540</sys:Double>
+    <sys:Double x:Key="DialogWideWidth">760</sys:Double>
+    <sys:Double x:Key="DialogXWideWidth">1100</sys:Double>
+    <sys:Double x:Key="DialogAboutWidth">680</sys:Double>
+    <sys:Double x:Key="DialogContentMinWidth">492</sys:Double>
+    <sys:Double x:Key="DialogWideContentWidth">712</sys:Double>
+    <sys:Double x:Key="DialogAboutContentWidth">632</sys:Double>
+    <sys:Double x:Key="DialogButtonMinWidth">120</sys:Double>
+    <sys:Double x:Key="FontSizeDialogTitle">20</sys:Double>
+    <Thickness x:Key="DialogBodyPadding">24</Thickness>
+    <Thickness x:Key="DialogFooterPadding">24</Thickness>
+    <Thickness x:Key="DialogTitleMargin">0,0,0,12</Thickness>
+    <CornerRadius x:Key="DialogFooterRadius">0,0,8,8</CornerRadius>
+    <sys:Double x:Key="DialogErrorDetailsMaxHeight">200</sys:Double>
+    <sys:Double x:Key="DialogListMaxHeight">160</sys:Double>
+    <sys:Double x:Key="DialogListLineHeight">20</sys:Double>
+    <Thickness x:Key="DialogListPadding">10,8,10,8</Thickness>
+    <Thickness x:Key="FieldLabelMargin">0,0,0,6</Thickness>
+    <sys:Double x:Key="ToastMinWidth">320</sys:Double>
+    <Thickness x:Key="ToastPadding">16,10,10,10</Thickness>
+    <Thickness x:Key="ToastIconMargin">0,0,12,0</Thickness>
+    <Thickness x:Key="ToastActionMargin">12,0,0,0</Thickness>
+    <Thickness x:Key="ToastPresenterMargin">0,0,0,44</Thickness>
+    <sys:Double x:Key="ToastIconSize">16</sys:Double>
+    <sys:Double x:Key="ToastMaxWidth">640</sys:Double>
+    <sys:Double x:Key="PickerFlyoutWidth">420</sys:Double>
+    <sys:Double x:Key="PickerFlyoutHeight">440</sys:Double>
+    <sys:Double x:Key="PaletteWidth">620</sys:Double>
+    <sys:Double x:Key="PaletteMaxHeight">420</sys:Double>
+    <sys:Double x:Key="MenuItemMaxWidth">360</sys:Double>
+
+    <!-- Cards and empty states. -->
+    <Thickness x:Key="CardPadding">12</Thickness>
+    <sys:Double x:Key="ContentMaxWidth">720</sys:Double>
+    <sys:Double x:Key="EmptyStateButtonMinWidth">140</sys:Double>
+    <Thickness x:Key="EmptyStateButtonPadding">20,8,20,8</Thickness>
+
+    <!-- The find bar of the code panes. -->
+    <sys:Double x:Key="SearchPanelBoxWidth">180</sys:Double>
+    <Thickness x:Key="SearchPanelMargin">0,0,16,0</Thickness>
+    <sys:Double x:Key="SearchPanelButtonHeight">24</sys:Double>
+    <Thickness x:Key="SearchPanelButtonPadding">8,0,8,0</Thickness>
+
+    <!-- Page placeholder shown by the stubs. -->
+    <Thickness x:Key="PlaceholderPadding">24</Thickness>
+
+</ResourceDictionary>

@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The Light accent the manager pins, here from the start, because WPF-UI's theme reads it before the manager has run. -->
+    <Color x:Key="SystemAccentColor">#FF0078D4</Color>
+    <Color x:Key="SystemAccentColorPrimary">#FF005FB8</Color>
+    <Color x:Key="SystemAccentColorSecondary">#FF005FB8</Color>
+    <Color x:Key="SystemAccentColorTertiary">#FF1A6EBF</Color>
+
+</ResourceDictionary>

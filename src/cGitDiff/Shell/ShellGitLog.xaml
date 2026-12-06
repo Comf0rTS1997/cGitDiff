@@ -1,0 +1,193 @@
+<UserControl x:Class="cGitDiff.Shell.ShellGitLog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:palette="clr-namespace:cGitDiff.Palette"
+             xmlns:shell="clr-namespace:cGitDiff.Shell">
+    <UserControl.Resources>
+        <DataTemplate x:Key="GitLogRowTemplate" DataType="{x:Type shell:ShellGitLogRow}">
+            <StackPanel>
+                <Border Padding="{StaticResource GitLogRowPadding}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource GitLogTimeColumnWidth}" />
+                            <ColumnDefinition Width="{StaticResource GitLogFolderColumnWidth}" />
+                            <ColumnDefinition Width="{StaticResource GitLogMarkColumnWidth}" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{StaticResource GitLogSummaryColumnWidth}" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Time}"
+                                   Style="{StaticResource CodeTextStyle}"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   Foreground="{DynamicResource T3Brush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Folder}"
+                                   ToolTip="{Binding WorkingDirectory}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Style="{StaticResource CodeTextStyle}"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   Foreground="{DynamicResource T3Brush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="Mark"
+                                   Grid.Column="2"
+                                   Text="{Binding Mark}"
+                                   Foreground="{DynamicResource OkBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="Command"
+                                   Grid.Column="3"
+                                   Text="{Binding CommandLine}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Style="{StaticResource CodeTextStyle}"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4"
+                                   Text="{Binding Summary}"
+                                   HorizontalAlignment="Right"
+                                   Style="{StaticResource SecondaryTextStyle}"
+                                   VerticalAlignment="Center" />
+                        <ui:Button Grid.Column="5"
+                                   Appearance="Transparent"
+                                   Icon="{ui:SymbolIcon Copy24}"
+                                   ToolTip="Copy command"
+                                   Command="{Binding DataContext.CopyLineCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                                   CommandParameter="{Binding}" />
+                    </Grid>
+                </Border>
+                <StackPanel Margin="{StaticResource GitLogOutputMargin}">
+                    <TextBox Text="{Binding Stdout, Mode=OneWay}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             MaxHeight="{StaticResource GitLogOutputMaxHeight}"
+                             BorderThickness="{DynamicResource ThicknessNone}"
+                             Background="{DynamicResource TransparentHitTestBrush}"
+                             Padding="{DynamicResource ThicknessNone}"
+                             FontFamily="{DynamicResource CodeFontFamily}"
+                             FontSize="{DynamicResource FontSizeCaption}"
+                             Foreground="{DynamicResource T2Brush}"
+                             Visibility="{Binding HasStdout, Converter={StaticResource BooleanToVisibility}}" />
+                    <TextBox Text="{Binding Stderr, Mode=OneWay}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             MaxHeight="{StaticResource GitLogOutputMaxHeight}"
+                             Margin="{StaticResource ThicknessTopSm}"
+                             BorderThickness="{DynamicResource ThicknessNone}"
+                             Background="{DynamicResource TransparentHitTestBrush}"
+                             Padding="{DynamicResource ThicknessNone}"
+                             FontFamily="{DynamicResource CodeFontFamily}"
+                             FontSize="{DynamicResource FontSizeCaption}"
+                             Foreground="{DynamicResource DangerBrush}"
+                             Visibility="{Binding HasStderr, Converter={StaticResource BooleanToVisibility}}" />
+                </StackPanel>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Failed}" Value="True">
+                    <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                    <Setter TargetName="Command" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Height="{DynamicResource GitLogDrawerHeight}"
+            Margin="{StaticResource GitLogCardMargin}"
+            BorderThickness="{DynamicResource StrokeAll}"
+            BorderBrush="{DynamicResource StrokeBrush}"
+            CornerRadius="{DynamicResource RadiusMedium}"
+            Background="{DynamicResource LayerBrush}"
+            TextElement.FontSize="{DynamicResource FontSizeCaption}"
+            Visibility="{Binding IsOpen, Converter={StaticResource BooleanToVisibility}}">
+        <DockPanel>
+            <Border DockPanel.Dock="Top"
+                    BorderThickness="{DynamicResource StrokeBottom}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    Padding="{StaticResource GitLogHeaderPadding}">
+                <DockPanel>
+                    <ui:Button DockPanel.Dock="Right"
+                               Style="{StaticResource IbSmStyle}"
+                               Icon="{ui:SymbolIcon Dismiss12}"
+                               ToolTip="{palette:ShortcutTip Close, GitLog}"
+                               Command="{Binding ToggleCommand}" />
+                    <ui:Button DockPanel.Dock="Right"
+                               Style="{StaticResource BtnSmallSubtleStyle}"
+                               Content="Clear"
+                               ToolTip="Clear the list"
+                               Command="{Binding ClearCommand}" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:SymbolIcon Symbol="WindowConsole20" FontSize="{DynamicResource IconSizeMedium}" Margin="{DynamicResource ThicknessRightMd}" />
+                        <TextBlock Text="Git log — every command cGitDiff runs"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource T2Brush}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border DockPanel.Dock="Bottom"
+                    BorderThickness="{DynamicResource StrokeTop}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    Padding="{StaticResource GitLogRunBoxPadding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding Prompt}"
+                               VerticalAlignment="Center"
+                               Margin="{DynamicResource ThicknessRightMd}"
+                               Foreground="{DynamicResource T3Brush}"
+                               Style="{StaticResource CodeTextStyle}"
+                               FontSize="{DynamicResource FontSizeCaption}" />
+                    <ui:TextBox Grid.Column="1"
+                                Style="{StaticResource ShellBareInputStyle}"
+                                Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}"
+                                Height="{DynamicResource ControlHeightSmall}"
+                                MinHeight="{DynamicResource ControlHeightSmall}"
+                                FontFamily="{DynamicResource CodeFontFamily}"
+                                FontSize="{DynamicResource FontSizeCaption}"
+                                PlaceholderText="Run a git command — try: git status · git log --oneline · git branch -vv · git worktree list · git stash list">
+                        <ui:TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding RunCommand}" />
+                        </ui:TextBox.InputBindings>
+                    </ui:TextBox>
+                </Grid>
+            </Border>
+
+            <TextBlock DockPanel.Dock="Top"
+                       Text="No commands yet. Stage, commit or fetch something."
+                       Margin="{StaticResource GitLogRowPadding}"
+                       Foreground="{DynamicResource T3Brush}">
+                <TextBlock.Style>
+                    <Style TargetType="{x:Type TextBlock}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Rows.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <ListBox x:Name="Rows"
+                     ItemContainerStyle="{StaticResource ListRowPlainStyle}"
+                     ItemsSource="{Binding Rows}"
+                     ItemTemplate="{StaticResource GitLogRowTemplate}"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     VirtualizingPanel.ScrollUnit="Pixel"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     BorderThickness="{DynamicResource ThicknessNone}"
+                     Background="{DynamicResource TransparentHitTestBrush}">
+                <ListBox.Resources>
+                    <StaticResource x:Key="ListRowHeight" ResourceKey="CodeRowHeight" />
+                    <StaticResource x:Key="ListRowPadding" ResourceKey="ThicknessNone" />
+                </ListBox.Resources>
+            </ListBox>
+        </DockPanel>
+    </Border>
+</UserControl>

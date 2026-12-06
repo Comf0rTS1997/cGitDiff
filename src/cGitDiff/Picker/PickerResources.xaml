@@ -1,0 +1,233 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:picker="clr-namespace:cGitDiff.Picker"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes">
+
+    <!-- Sizes of the shared picker flyout, from the demo's .picker rules. -->
+    <sys:Double x:Key="PickerAccentBarWidth">3</sys:Double>
+    <Thickness x:Key="PickerAccentBarMargin">0,9,0,9</Thickness>
+    <Thickness x:Key="PickerRowPadding">10,0,10,0</Thickness>
+    <Thickness x:Key="PickerRowIconMargin">0,0,10,0</Thickness>
+    <sys:Double x:Key="PickerUpstreamDotSize">10</sys:Double>
+    <sys:Double x:Key="PickerUpstreamArrowSize">8</sys:Double>
+    <Thickness x:Key="PickerUpstreamDotMargin">0,0,-4,-3</Thickness>
+    <Thickness x:Key="PickerUpstreamRingThickness">1.5</Thickness>
+    <Thickness x:Key="PickerStatusGap">6,0,0,0</Thickness>
+    <Thickness x:Key="PickerNeutralBadgePadding">5,0,5,0</Thickness>
+    <sys:Double x:Key="PickerUpstreamMaxWidth">260</sys:Double>
+    <!-- The query text starts where the row icons do, 14 px in: this padding plus the bare input's 2 px text inset. -->
+    <sys:Double x:Key="PickerQueryHeight">40</sys:Double>
+    <Thickness x:Key="PickerQueryPadding">12,0,8,0</Thickness>
+    <!-- Insets the 28 px add button as far from the edge as from the top and bottom of the 40 px bar. -->
+    <Thickness x:Key="PickerQueryEndMargin">0,0,6,0</Thickness>
+    <Thickness x:Key="PickerEmptyPadding">12,16,12,16</Thickness>
+    <Thickness x:Key="PickerShadowMargin">16</Thickness>
+    <sys:Double x:Key="PickerOpenRise">4</sys:Double>
+    <Duration x:Key="PickerOpenDuration">0:0:0.12</Duration>
+    <SolidColorBrush x:Key="PickerUpstreamArrowBrush" Color="#FFFFFFFF" />
+
+    <BooleanToVisibilityConverter x:Key="PickerBooleanToVisibility" />
+
+    <!-- Shared form pieces for the dialogs of the picker features. -->
+    <Thickness x:Key="PickerDialogLabelMargin">0,8,0,6</Thickness>
+    <Thickness x:Key="PickerDialogHintMargin">0,6,0,0</Thickness>
+    <Thickness x:Key="PickerDialogInlineOptionMargin">0,8,20,0</Thickness>
+
+    <Style x:Key="PickerDialogLabelStyle" TargetType="{x:Type TextBlock}" BasedOn="{themes:ThemeSharedStyle FieldLabelStyle}">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogLabelMargin}" />
+    </Style>
+
+    <Style x:Key="PickerDialogHintStyle" TargetType="{x:Type TextBlock}" BasedOn="{themes:ThemeSharedStyle Dim3TextStyle}">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogHintMargin}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="PickerDialogErrorStyle" TargetType="{x:Type TextBlock}" BasedOn="{themes:ThemeSharedStyle FieldErrorTextStyle}">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogHintMargin}" />
+    </Style>
+
+    <Style x:Key="PickerDialogIntroStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeRow}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+    </Style>
+
+    <Style x:Key="PickerDialogOptionStyle" TargetType="{x:Type CheckBox}" BasedOn="{themes:ThemeSharedStyle {x:Type CheckBox}}">
+        <Setter Property="Margin" Value="{DynamicResource ThicknessTopMd}" />
+    </Style>
+
+    <Style x:Key="PickerDialogInlineOptionStyle" TargetType="{x:Type CheckBox}" BasedOn="{themes:ThemeSharedStyle {x:Type CheckBox}}">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogInlineOptionMargin}" />
+    </Style>
+
+    <Style x:Key="PickerDialogRadioStyle" TargetType="{x:Type RadioButton}" BasedOn="{themes:ThemeSharedStyle {x:Type RadioButton}}">
+        <Setter Property="Margin" Value="{DynamicResource ThicknessTopSm}" />
+    </Style>
+
+    <!-- The status bar picker buttons: transparent, 24 px high, with 12 px text and glyphs. -->
+    <Style x:Key="PickerStatusButtonStyle" TargetType="{x:Type ui:Button}" BasedOn="{themes:ThemeSharedStyle {x:Type ui:Button}}">
+        <Setter Property="Appearance" Value="Transparent" />
+        <Setter Property="Height" Value="{DynamicResource StatusButtonHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource StatusButtonPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Style.Resources>
+            <sys:Double x:Key="ButtonIconSize">12</sys:Double>
+        </Style.Resources>
+    </Style>
+
+    <!-- .badge.neutral: a sel-colored pill with T2 text. -->
+    <Style x:Key="PickerNeutralBadgeStyle" TargetType="{x:Type Border}">
+        <Setter Property="MinWidth" Value="{DynamicResource BadgeMinSize}" />
+        <Setter Property="Padding" Value="{DynamicResource PickerNeutralBadgePadding}" />
+        <Setter Property="Background" Value="{DynamicResource SelBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeBadge}" />
+        <Setter Property="TextElement.FontWeight" Value="{DynamicResource FontWeightStrong}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource T2Brush}" />
+    </Style>
+
+    <!-- A row of the picker list: 32 high, hover and selection fills, accent bar for the current row. -->
+    <Style x:Key="PickerRowContainerStyle" TargetType="{x:Type ListViewItem}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="{DynamicResource PickerRowPadding}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListViewItem}">
+                    <Grid>
+                        <Border x:Name="Surface"
+                                Height="{DynamicResource ControlHeight}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="{DynamicResource RRadius}"
+                                Background="{DynamicResource TransparentHitTestBrush}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="CurrentBar"
+                                Width="{DynamicResource PickerAccentBarWidth}"
+                                Margin="{DynamicResource PickerAccentBarMargin}"
+                                HorizontalAlignment="Left"
+                                CornerRadius="{DynamicResource RadiusIndicator}"
+                                Background="{DynamicResource AccentBrush}"
+                                Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource SelBrush}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Row.IsCurrent}" Value="True">
+                            <Setter TargetName="CurrentBar" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- .px: the dim right-hand column, 12 px T3 at normal weight. -->
+    <Style x:Key="PickerBadgeInkStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{DynamicResource T3Brush}" />
+    </Style>
+
+    <Style x:Key="PickerBadgeTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PickerBadgeInkStyle}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PickerLabelStyle" TargetType="{x:Type picker:PickerMiddleEllipsis}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Row.IsCurrent}" Value="True">
+                <Setter Property="FontWeight" Value="{DynamicResource FontWeightStrong}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Row.IsDisabled}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TdisBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate x:Key="PickerBadgeTemplate">
+        <StackPanel x:Name="BadgeHost" Orientation="Horizontal" Margin="{DynamicResource ThicknessLeftMd}">
+            <TextBlock Text="{x:Static picker:PickerBadge.Separator}"
+                       Style="{StaticResource PickerBadgeInkStyle}"
+                       Visibility="{Binding IsJoined, Converter={StaticResource PickerBooleanToVisibility}}" />
+            <ui:SymbolIcon Symbol="{Binding IconSymbol}"
+                           FontSize="{DynamicResource IconSizeSmall}"
+                           Foreground="{DynamicResource T3Brush}"
+                           Margin="{DynamicResource ThicknessRightSm}"
+                           Visibility="{Binding HasIcon, Converter={StaticResource PickerBooleanToVisibility}}" />
+            <TextBlock Text="{Binding Text}"
+                       Style="{StaticResource PickerBadgeTextStyle}"
+                       Visibility="{Binding HasText, Converter={StaticResource PickerBooleanToVisibility}}" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsJoined}" Value="True">
+                <Setter TargetName="BadgeHost" Property="Margin" Value="{DynamicResource ThicknessNone}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- The row's parts ignore the mouse so a right-click anywhere lands on the row grid and opens its menu there. -->
+    <DataTemplate x:Key="PickerRowTemplate">
+        <Grid Background="{DynamicResource TransparentHitTestBrush}" ToolTip="{Binding ToolTip}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Margin="{DynamicResource PickerRowIconMargin}" IsHitTestVisible="False">
+                <ui:SymbolIcon Symbol="{Binding Row.Icon}"
+                               FontSize="{DynamicResource IconSizeMedium}"
+                               Foreground="{DynamicResource T1Brush}" />
+                <Border Width="{DynamicResource PickerUpstreamDotSize}"
+                        Height="{DynamicResource PickerUpstreamDotSize}"
+                        Margin="{DynamicResource PickerUpstreamDotMargin}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        CornerRadius="{DynamicResource RadiusPill}"
+                        BorderThickness="{DynamicResource PickerUpstreamRingThickness}"
+                        BorderBrush="{DynamicResource FlyoutBrush}"
+                        Background="{DynamicResource AddMarkBrush}"
+                        Visibility="{Binding Row.ShowsUpstreamBadge, Converter={StaticResource PickerBooleanToVisibility}}">
+                    <ui:SymbolIcon Symbol="ArrowUp12"
+                                   FontSize="{DynamicResource PickerUpstreamArrowSize}"
+                                   Foreground="{DynamicResource PickerUpstreamArrowBrush}" />
+                </Border>
+            </Grid>
+
+            <picker:PickerMiddleEllipsis Grid.Column="1"
+                                         Style="{StaticResource PickerLabelStyle}"
+                                         IsHitTestVisible="False"
+                                         Text="{Binding Row.Label}"
+                                         MatchStart="{Binding MatchStart}"
+                                         MatchLength="{Binding MatchLength}" />
+
+            <ItemsControl Grid.Column="2"
+                          IsTabStop="False"
+                          IsHitTestVisible="False"
+                          ItemsSource="{Binding Row.Badges}"
+                          ItemTemplate="{StaticResource PickerBadgeTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Grid>
+    </DataTemplate>
+
+</ResourceDictionary>

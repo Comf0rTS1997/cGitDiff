@@ -1,0 +1,134 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The demo's chrome tokens, Light values; the key is the demo property in PascalCase plus its kind. -->
+
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="LayerBrush" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="LayerSolidBrush" Color="#FFF9F9F9" />
+    <SolidColorBrush x:Key="CardBrush" Color="#B8FFFFFF" />
+    <SolidColorBrush x:Key="CardSolidBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="FlyoutBrush" Color="#FFF9F9F9" />
+    <SolidColorBrush x:Key="SmokeBrush" Color="#4D000000" />
+
+    <!-- Interaction fills -->
+    <SolidColorBrush x:Key="HoverBrush" Color="#0A000000" />
+    <SolidColorBrush x:Key="PressBrush" Color="#06000000" />
+    <SolidColorBrush x:Key="SelBrush" Color="#0F000000" />
+
+    <!-- Strokes -->
+    <SolidColorBrush x:Key="StrokeBrush" Color="#0F000000" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#14000000" />
+    <SolidColorBrush x:Key="CtrlBrush" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="CtrlHoverBrush" Color="#99F9F9F9" />
+    <SolidColorBrush x:Key="CtrlStroke2Brush" Color="#29000000" />
+    <Color x:Key="StrokeColor">#0F000000</Color>
+    <Color x:Key="CtrlStroke2Color">#29000000</Color>
+    <LinearGradientBrush x:Key="CtrlBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource StrokeColor}" Offset="0" />
+        <GradientStop Color="{StaticResource StrokeColor}" Offset="0.85" />
+        <GradientStop Color="{StaticResource CtrlStroke2Color}" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="T1Brush" Color="#E4000000" />
+    <SolidColorBrush x:Key="T2Brush" Color="#9B000000" />
+    <SolidColorBrush x:Key="T3Brush" Color="#72000000" />
+    <SolidColorBrush x:Key="TdisBrush" Color="#5C000000" />
+
+    <!-- Accent, pinned: the app looks the same whatever accent Windows has -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF005FB8" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF1A6EBF" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FF005FB8" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1A005FB8" />
+    <Color x:Key="AccentBottomStrokeColor">#40000000</Color>
+    <LinearGradientBrush x:Key="AccentBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="Transparent" Offset="0" />
+        <GradientStop Color="Transparent" Offset="0.85" />
+        <GradientStop Color="{StaticResource AccentBottomStrokeColor}" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- The same pin for the WPF-UI brushes its accent manager does not refresh -->
+    <SolidColorBrush x:Key="SystemAccentColorBrush" Color="#FF0078D4" />
+    <SolidColorBrush x:Key="SystemAccentColorPrimaryBrush" Color="#FF005FB8" />
+    <SolidColorBrush x:Key="SystemAccentColorSecondaryBrush" Color="#FF005FB8" />
+    <SolidColorBrush x:Key="SystemAccentColorTertiaryBrush" Color="#FF1A6EBF" />
+
+    <!-- Danger as a filled button -->
+    <SolidColorBrush x:Key="DangerFillBrush" Color="#FFC42B1C" />
+    <SolidColorBrush x:Key="DangerFillHoverBrush" Color="#FFD32E1E" />
+    <SolidColorBrush x:Key="OnDangerFillBrush" Color="#FFFFFFFF" />
+
+    <!-- Component constants the demo hard-codes -->
+    <SolidColorBrush x:Key="CloseHoverBrush" Color="#FFC42B1C" />
+    <SolidColorBrush x:Key="CloseHoverForegroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="DialogFooterBrush" Color="#FFF3F3F3" />
+    <SolidColorBrush x:Key="StatusModifiedBrush" Color="#FFB26B00" />
+    <SolidColorBrush x:Key="StatusModifiedSoftBrush" Color="#24E69100" />
+    <SolidColorBrush x:Key="StatusRenamedBrush" Color="#FF8764B8" />
+    <SolidColorBrush x:Key="StatusRenamedSoftBrush" Color="#268764B8" />
+    <SolidColorBrush x:Key="TheirsBrush" Color="#248764B8" />
+    <SolidColorBrush x:Key="RulerModifiedBrush" Color="#FFE07800" />
+    <SolidColorBrush x:Key="SplitDividerBrush" Color="#1F000000" />
+
+    <!-- Shadows: menus, flyouts and toasts, dialogs, and the raised segment of a segmented control -->
+    <DropShadowEffect x:Key="ShadowEffect" Direction="270" ShadowDepth="8" BlurRadius="16" Color="#FF000000" Opacity="0.14" />
+    <DropShadowEffect x:Key="ShadowDlgEffect" Direction="270" ShadowDepth="32" BlurRadius="64" Color="#FF000000" Opacity="0.19" />
+    <DropShadowEffect x:Key="SegOnShadowEffect" Direction="270" ShadowDepth="1" BlurRadius="2" Color="#FF000000" Opacity="0.12" />
+
+    <!-- Semantic and diff tokens under the demo's own names (the Diff and Semantic keys of DiffColors carry the same values) -->
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFC42B1C" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#FFFDE7E9" />
+    <SolidColorBrush x:Key="WarnBrush" Color="#FF9D5D00" />
+    <SolidColorBrush x:Key="WarnSoftBrush" Color="#FFFFF4CE" />
+    <SolidColorBrush x:Key="OkBrush" Color="#FF0F7B0F" />
+    <SolidColorBrush x:Key="OkSoftBrush" Color="#FFDFF6DD" />
+    <SolidColorBrush x:Key="AddLineBrush" Color="#1F2EA043" />
+    <SolidColorBrush x:Key="AddWordBrush" Color="#572EA043" />
+    <SolidColorBrush x:Key="AddMarkBrush" Color="#FF2EA043" />
+    <SolidColorBrush x:Key="DelLineBrush" Color="#1ADC3C32" />
+    <SolidColorBrush x:Key="DelWordBrush" Color="#4DDC3C32" />
+    <SolidColorBrush x:Key="DelMarkBrush" Color="#FFD1242F" />
+    <SolidColorBrush x:Key="HunkBgBrush" Color="#0F005FB8" />
+    <SolidColorBrush x:Key="FillerBrush" Color="#0B000000" />
+    <SolidColorBrush x:Key="LineselBrush" Color="#38005FB8" />
+    <SolidColorBrush x:Key="SearchPanelMarkerBrush" Color="{Binding Color, Source={StaticResource LineselBrush}}" />
+
+    <!-- WPF-UI's own theme keys pinned to the tokens, so its templates draw the demo's surfaces -->
+    <SolidColorBrush x:Key="ContextMenuBackground" Color="{Binding Color, Source={StaticResource FlyoutBrush}}" />
+    <SolidColorBrush x:Key="ContextMenuBorderBrush" Color="{Binding Color, Source={StaticResource StrokeBrush}}" />
+    <SolidColorBrush x:Key="ContextMenuForeground" Color="{Binding Color, Source={StaticResource T1Brush}}" />
+    <SolidColorBrush x:Key="FlyoutBackground" Color="{Binding Color, Source={StaticResource FlyoutBrush}}" />
+    <SolidColorBrush x:Key="FlyoutBorderBrush" Color="{Binding Color, Source={StaticResource StrokeBrush}}" />
+    <SolidColorBrush x:Key="ToolTipBackground" Color="{Binding Color, Source={StaticResource FlyoutBrush}}" />
+    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="{Binding Color, Source={StaticResource StrokeBrush}}" />
+    <SolidColorBrush x:Key="ToolTipForeground" Color="{Binding Color, Source={StaticResource T1Brush}}" />
+    <SolidColorBrush x:Key="ContentDialogBackground" Color="{Binding Color, Source={StaticResource DialogFooterBrush}}" />
+    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="{Binding Color, Source={StaticResource LayerSolidBrush}}" />
+    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="{Binding Color, Source={StaticResource StrokeBrush}}" />
+    <SolidColorBrush x:Key="ContentDialogForeground" Color="{Binding Color, Source={StaticResource T1Brush}}" />
+    <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="{Binding Color, Source={StaticResource DividerBrush}}" />
+    <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="{Binding Color, Source={StaticResource SmokeBrush}}" />
+    <SolidColorBrush x:Key="TextControlBackground" Color="{Binding Color, Source={StaticResource CtrlBrush}}" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{Binding Color, Source={StaticResource CtrlHoverBrush}}" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{Binding Color, Source={StaticResource CardSolidBrush}}" />
+    <SolidColorBrush x:Key="TextControlFocusedBorderBrush" Color="{Binding Color, Source={StaticResource AccentBrush}}" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="{Binding Color, Source={StaticResource T1Brush}}" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{Binding Color, Source={StaticResource T3Brush}}" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="{Binding Color, Source={StaticResource CtrlBrush}}" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{Binding Color, Source={StaticResource CtrlHoverBrush}}" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="{Binding Color, Source={StaticResource CardSolidBrush}}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{Binding Color, Source={StaticResource FlyoutBrush}}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{Binding Color, Source={StaticResource StrokeBrush}}" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="{Binding Color, Source={StaticResource T1Brush}}" />
+    <SolidColorBrush x:Key="ComboBoxItemForeground" Color="{Binding Color, Source={StaticResource T1Brush}}" />
+    <SolidColorBrush x:Key="ScrollBarThumbFill" Color="{Binding Color, Source={StaticResource T3Brush}}" />
+    <SolidColorBrush x:Key="MenuBarItemBackgroundSelected" Color="{Binding Color, Source={StaticResource HoverBrush}}" />
+    <SolidColorBrush x:Key="MenuBarItemBackgroundPressed" Color="{Binding Color, Source={StaticResource PressBrush}}" />
+    <SolidColorBrush x:Key="PaletteRedBrush" Color="{Binding Color, Source={StaticResource CloseHoverBrush}}" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="{Binding Color, Source={StaticResource HoverBrush}}" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="{Binding Color, Source={StaticResource SelBrush}}" />
+    <SolidColorBrush x:Key="TreeViewItemSelectionIndicatorForeground" Color="{Binding Color, Source={StaticResource AccentBrush}}" />
+
+</ResourceDictionary>

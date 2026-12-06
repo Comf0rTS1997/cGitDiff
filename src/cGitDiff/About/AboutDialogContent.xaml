@@ -1,0 +1,128 @@
+<UserControl x:Class="cGitDiff.About.AboutDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:about="clr-namespace:cGitDiff.About"
+             Width="{DynamicResource DialogAboutContentWidth}"
+             Hyperlink.RequestNavigate="OnRequestNavigate">
+    <UserControl.Resources>
+
+        <!-- .apkg: one flat row per package, under a divider; the license text opens from its own line. -->
+        <DataTemplate x:Key="AboutPackageTemplate" DataType="{x:Type about:AboutNotice}">
+            <Border Padding="{DynamicResource AboutRowPadding}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="{DynamicResource StrokeTop}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                            <TextBlock Text="{Binding Version}"
+                                       Margin="{DynamicResource ThicknessLeftMd}"
+                                       VerticalAlignment="Center"
+                                       FontFamily="{DynamicResource MonoFontFamily}"
+                                       Style="{StaticResource Dim3TextStyle}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource AboutLicensePillStyle}" Tag="{Binding License}">
+                            <TextBlock Text="{Binding License}" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Margin="{DynamicResource AboutSubLineMargin}"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               Style="{StaticResource Dim3TextStyle}"
+                               TextWrapping="Wrap">
+                        <Run Text="{Binding Subtitle, Mode=OneWay}" />
+                        <Run Text=" · " />
+                        <Hyperlink Style="{StaticResource AboutLinkStyle}" NavigateUri="{Binding Url}">
+                            <Run Text="{Binding UrlText, Mode=OneWay}" />
+                        </Hyperlink>
+                    </TextBlock>
+                    <Expander Header="License text">
+                        <Expander.Style>
+                            <Style TargetType="{x:Type Expander}" BasedOn="{StaticResource AboutDisclosureStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasText}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Expander.Style>
+                        <TextBox Text="{Binding Text, Mode=OneWay}" Style="{StaticResource AboutLicenseTextStyle}" />
+                    </Expander>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+
+        <!-- .ahero: the logo beside the name, the version line and the summary. -->
+        <StackPanel Orientation="Horizontal" Margin="{DynamicResource AboutHeroPadding}">
+            <ui:ImageIcon Source="pack://application:,,,/cGitDiff;component/Assets/AppIcon.png"
+                          Width="{DynamicResource AboutLogoSize}"
+                          Height="{DynamicResource AboutLogoSize}" />
+            <StackPanel Margin="{DynamicResource AboutHeroTextMargin}" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}"
+                           FontFamily="{DynamicResource DisplayFontFamily}"
+                           FontSize="{DynamicResource FontSizeAboutName}"
+                           FontWeight="SemiBold"
+                           LineHeight="{DynamicResource LineHeightAboutName}" />
+                <TextBlock Text="{Binding VersionLine}" Foreground="{DynamicResource T2Brush}" />
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Dim3TextStyle}" />
+                <TextBlock Text="{Binding CopyStatus}"
+                           Margin="{DynamicResource ThicknessTopSm}"
+                           FontSize="{DynamicResource FontSizeCaption}"
+                           Foreground="{DynamicResource OkBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- .acard: the application's own license, flat, with its text one click away. -->
+        <Border Padding="{DynamicResource AboutCardPadding}"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource StrokeBrush}"
+                BorderThickness="{DynamicResource StrokeAll}"
+                CornerRadius="{DynamicResource R2Radius}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="License" FontWeight="Bold" VerticalAlignment="Center" />
+                    <Border Grid.Column="1"
+                            Margin="{DynamicResource ThicknessLeftMd}"
+                            Style="{StaticResource AboutLicensePillStyle}"
+                            Tag="{Binding ApplicationLicense.License}">
+                        <TextBlock Text="{Binding ApplicationLicense.License}" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Grid.Column="2"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Text="{Binding ApplicationCopyright}"
+                               Style="{StaticResource Dim3TextStyle}" />
+                </Grid>
+                <Expander Header="License text" Style="{StaticResource AboutDisclosureStyle}">
+                    <TextBox Text="{Binding ApplicationLicense.Text, Mode=OneWay}" Style="{StaticResource AboutLicenseTextStyle}" />
+                </Expander>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="Open-source software shipped with cGitDiff"
+                   Margin="{DynamicResource AboutSectionMargin}"
+                   FontFamily="{DynamicResource DisplayFontFamily}"
+                   FontSize="{DynamicResource FontSizeRow}"
+                   FontWeight="SemiBold" />
+        <TextBlock Text="Each of these licenses asks for its copyright notice and license text to travel with the app — they are reproduced below and in THIRD-PARTY-NOTICES.txt next to cGitDiff.exe."
+                   Margin="{DynamicResource AboutNoteMargin}"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   Style="{StaticResource Dim3TextStyle}"
+                   TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Shipped}"
+                      ItemTemplate="{StaticResource AboutPackageTemplate}"
+                      Focusable="False" />
+    </StackPanel>
+</UserControl>

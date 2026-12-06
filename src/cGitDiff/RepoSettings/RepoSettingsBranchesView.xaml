@@ -1,0 +1,112 @@
+<UserControl x:Class="cGitDiff.RepoSettings.RepoSettingsBranchesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid Margin="{DynamicResource RepoSettingsPagePadding}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Branches &amp; upstream" Style="{StaticResource RepoSettingsTitleStyle}" />
+        <TextBlock Grid.Row="1" Style="{StaticResource RepoSettingsIntroStyle}">The remote branch each local branch pulls from and pushes to (<Run FontFamily="{DynamicResource MonoFontFamily}">git branch --set-upstream-to</Run>).</TextBlock>
+        <TextBlock Grid.Row="2"
+                   Text="{Binding Error}"
+                   Style="{StaticResource FieldErrorTextStyle}"
+                   Margin="{DynamicResource ThicknessVerticalSm}"
+                   Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibility}}" />
+
+        <Grid Grid.Row="3" Margin="{DynamicResource RepoSettingsFieldMargin}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{DynamicResource RepoSettingsUpstreamWidth}" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Top">
+                <TextBlock Text="Default branch" Style="{StaticResource FieldLabelStyle}" Margin="{DynamicResource FieldLabelMargin}" />
+                <TextBlock Text="Highlighted in Global; also the base for Compare." Style="{StaticResource Dim3TextStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <ComboBox Style="{StaticResource ComboBoxSmallStyle}"
+                          ItemsSource="{Binding DefaultBranchOptions}"
+                          SelectedItem="{Binding SelectedDefaultBranch}"
+                          DisplayMemberPath="Label"
+                          HorizontalAlignment="Stretch"
+                          IsEnabled="{Binding IsWritable}"
+                          ToolTip="{Binding DisabledReason}"
+                          ToolTipService.ShowOnDisabled="True"
+                          AutomationProperties.Name="Default branch" />
+                <TextBlock Text="{Binding DefaultBranchWarning}"
+                           Style="{StaticResource RepoSettingsWarningNoteStyle}"
+                           Margin="{DynamicResource ThicknessTopSm}"
+                           Visibility="{Binding HasDefaultBranchWarning, Converter={StaticResource BooleanToVisibility}}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="4" Margin="{DynamicResource RepoSettingsTableRowPadding}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{DynamicResource RepoSettingsUpstreamWidth}" />
+                <ColumnDefinition Width="{DynamicResource RepoSettingsStatusWidth}" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Local branch" Style="{StaticResource Dim3TextStyle}" />
+            <TextBlock Grid.Column="1" Text="Upstream" Style="{StaticResource Dim3TextStyle}" />
+        </Grid>
+
+        <ItemsControl Grid.Row="5"
+                      ItemsSource="{Binding Rows}"
+                      Style="{StaticResource RepoSettingsVirtualListStyle}"
+                      AutomationProperties.Name="Local branches">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource RepoSettingsTableRowBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{DynamicResource RepoSettingsUpstreamWidth}" />
+                                <ColumnDefinition Width="{DynamicResource RepoSettingsStatusWidth}" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:SymbolIcon Symbol="BranchFork24"
+                                               FontSize="{DynamicResource IconSizeSmall}"
+                                               Margin="{DynamicResource IconLabelMargin}" />
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter Property="FontWeight" Value="{DynamicResource FontWeightStrong}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <ComboBox Grid.Column="1"
+                                      Style="{StaticResource ComboBoxSmallStyle}"
+                                      Height="{DynamicResource RowSize}"
+                                      ItemsSource="{Binding Choices}"
+                                      SelectedItem="{Binding SelectedUpstream}"
+                                      HorizontalAlignment="Stretch"
+                                      IsEnabled="{Binding DataContext.IsWritable, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      ToolTip="{Binding DataContext.DisabledReason, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      ToolTipService.ShowOnDisabled="True"
+                                      AutomationProperties.Name="Upstream" />
+
+                            <TextBlock Grid.Column="2"
+                                       Text="{Binding StatusText}"
+                                       Margin="{DynamicResource ThicknessLeftMd}"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource Dim3TextStyle}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</UserControl>

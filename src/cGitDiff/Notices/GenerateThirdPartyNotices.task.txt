@@ -1,0 +1,324 @@
+// Body of the GenerateThirdPartyNotices inline task; ThirdPartyNotices.targets compiles it with the Roslyn code task factory.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Microsoft.Build.Framework;
+using Microsoft.Build.Utilities;
+
+public sealed class GenerateThirdPartyNotices : Task
+{
+    private const string MitMarker = "Permission is hereby granted";
+    private const string CopyrightPrefixPattern = @"^\s*(copyright\s*)?(\(c\)|\u00A9)?\s*";
+    private const string Separator = "\n\n--------------------------------------------------------------------------------\n\n";
+
+    [Required]
+    public string PackageRoot { get; set; }
+
+    [Required]
+    public ITaskItem[] Notices { get; set; }
+
+    [Required]
+    public ITaskItem[] References { get; set; }
+
+    [Required]
+    public string ApplicationLicense { get; set; }
+
+    [Required]
+    public string OutputDirectory { get; set; }
+
+    [Output]
+    public ITaskItem[] Files { get; set; }
+
+    public override bool Execute()
+    {
+        try
+        {
+            var mitBody = ReadMitBody();
+            Directory.CreateDirectory(OutputDirectory);
+            var entries = new List<Entry>();
+            foreach (var notice in Notices)
+            {
+                entries.Add(Resolve(notice, mitBody));
+            }
+
+            Files = Write(entries).Select(path => (ITaskItem)new TaskItem(path)).ToArray();
+            return !Log.HasLoggedErrors;
+        }
+        catch (NoticeException error)
+        {
+            Log.LogError("Third-party notices: " + error.Message);
+            return false;
+        }
+    }
+
+    private string ReadMitBody()
+    {
+        var text = File.ReadAllText(ApplicationLicense).Replace("\r\n", "\n");
+        var start = text.IndexOf(MitMarker, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            throw new NoticeException("The application license " + ApplicationLicense + " is not an MIT license text, so the text of packages without a license file cannot be composed.");
+        }
+
+        return text.Substring(start).Trim();
+    }
+
+    private Entry Resolve(ITaskItem notice, string mitBody)
+    {
+        var package = Meta(notice, "Package") ?? notice.ItemSpec;
+        var isPackage = Meta(notice, "Runtime") == null;
+        var directory = isPackage ? PackageDirectory(package, notice) : null;
+        var nuspec = directory == null ? null : ReadNuspec(directory);
+        var text = ReadText(notice, directory, nuspec, mitBody);
+        var entry = new Entry();
+        entry.Name = notice.ItemSpec;
+        entry.Package = isPackage ? package : string.Empty;
+        entry.Use = Meta(notice, "Use") ?? string.Empty;
+        entry.Version = Meta(notice, "Version") ?? SectionVersion(notice, directory) ?? PackageVersion(package) ?? Fail(package, "has no version");
+        entry.Url = Meta(notice, "Url") ?? NuspecUrl(nuspec) ?? Fail(package, "has no project URL");
+        entry.License = LicenseId(text, nuspec);
+        entry.Text = text;
+        return entry;
+    }
+
+    private string PackageDirectory(string package, ITaskItem notice)
+    {
+        var version = PackageVersion(package);
+        if (version == null)
+        {
+            Fail(package, "is not among the resolved references; add its PackageReference or mark the notice with Runtime");
+        }
+
+        var directory = Path.Combine(PackageRoot, package.ToLowerInvariant(), version);
+        if (!Directory.Exists(directory))
+        {
+            Fail(package, "was not found at " + directory + "; restore the packages first");
+        }
+
+        return directory;
+    }
+
+    private string PackageVersion(string package)
+    {
+        foreach (var reference in References)
+        {
+            var id = reference.GetMetadata("NuGetPackageId");
+            if (string.Equals(id, package, StringComparison.OrdinalIgnoreCase))
+            {
+                return reference.GetMetadata("NuGetPackageVersion");
+            }
+        }
+
+        return null;
+    }
+
+    private static XDocument ReadNuspec(string directory)
+    {
+        var path = Directory.GetFiles(directory, "*.nuspec").FirstOrDefault();
+        return path == null ? null : XDocument.Load(path);
+    }
+
+    private static string NuspecValue(XDocument nuspec, string name)
+    {
+        if (nuspec == null)
+        {
+            return null;
+        }
+
+        var element = nuspec.Descendants().FirstOrDefault(candidate => candidate.Name.LocalName == name);
+        var value = element == null ? null : element.Value.Trim();
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
+
+    private static string NuspecUrl(XDocument nuspec)
+    {
+        var project = NuspecValue(nuspec, "projectUrl");
+        if (project != null)
+        {
+            return project;
+        }
+
+        var repository = nuspec == null ? null : nuspec.Descendants().FirstOrDefault(candidate => candidate.Name.LocalName == "repository");
+        var url = repository == null ? null : (string)repository.Attribute("url");
+        return url == null ? null : Regex.Replace(url, @"\.git$", string.Empty);
+    }
+
+    private string ReadText(ITaskItem notice, string directory, XDocument nuspec, string mitBody)
+    {
+        var section = Meta(notice, "Section");
+        if (section != null)
+        {
+            return ReadSection(section, Path.Combine(directory, Meta(notice, "SectionFile") ?? string.Empty));
+        }
+
+        var files = Meta(notice, "LicenseFiles");
+        if (files != null)
+        {
+            return string.Join(Separator, files.Split(';').Select(name => ReadPackageFile(directory, name.Trim())));
+        }
+
+        return Compose(notice, nuspec, mitBody);
+    }
+
+    private static string ReadPackageFile(string directory, string name)
+    {
+        var path = Path.Combine(directory, name);
+        if (!File.Exists(path))
+        {
+            throw new NoticeException(path + " is missing; the package no longer ships the license file the notice reads.");
+        }
+
+        return File.ReadAllText(path).Replace("\r\n", "\n").Trim();
+    }
+
+    private static string ReadSection(string section, string file)
+    {
+        if (!File.Exists(file))
+        {
+            throw new NoticeException(file + " is missing; the package no longer ships the notices the section " + section + " is read from.");
+        }
+
+        var text = File.ReadAllText(file).Replace("\r\n", "\n");
+        var begin = "%% " + section + " NOTICES AND INFORMATION BEGIN HERE";
+        var end = "END OF " + section + " NOTICES AND INFORMATION";
+        var from = text.IndexOf(begin, StringComparison.Ordinal);
+        var to = text.IndexOf(end, StringComparison.Ordinal);
+        if (from < 0 || to < from)
+        {
+            throw new NoticeException("The section " + section + " is no longer in " + file + ".");
+        }
+
+        var body = text.Substring(from + begin.Length, to - from - begin.Length);
+        return Regex.Replace(body, @"^=+\s*$", string.Empty, RegexOptions.Multiline).Trim();
+    }
+
+    private static string Compose(ITaskItem notice, XDocument nuspec, string mitBody)
+    {
+        var expression = NuspecValue(nuspec, "license");
+        var explicitCopyright = Meta(notice, "Copyright");
+        if (explicitCopyright == null && expression != "MIT")
+        {
+            throw new NoticeException(notice.ItemSpec + " ships no license file and its license is '" + expression + "', not MIT. Add a LicenseFiles entry for it.");
+        }
+
+        var copyright = explicitCopyright ?? NuspecValue(nuspec, "copyright");
+        if (copyright == null)
+        {
+            throw new NoticeException(notice.ItemSpec + " ships no license file and no copyright line to compose the MIT text from.");
+        }
+
+        var holder = Regex.Replace(copyright, CopyrightPrefixPattern, string.Empty, RegexOptions.IgnoreCase).Trim();
+        return "MIT License\n\nCopyright (c) " + holder + "\n\n" + mitBody;
+    }
+
+    private static string LicenseId(string text, XDocument nuspec)
+    {
+        var expression = NuspecValue(nuspec, "license");
+        if (expression != null && !expression.Contains(" "))
+        {
+            return expression;
+        }
+
+        return text.IndexOf("MIT License", StringComparison.OrdinalIgnoreCase) >= 0 ? "MIT" : "See text";
+    }
+
+    private static string SectionVersion(ITaskItem notice, string directory)
+    {
+        var section = Meta(notice, "Section");
+        var file = Meta(notice, "SectionFile");
+        if (section == null || file == null || directory == null)
+        {
+            return null;
+        }
+
+        var match = Regex.Match(File.ReadAllText(Path.Combine(directory, file)), Regex.Escape(section) + @" version (\S+)");
+        return match.Success ? match.Groups[1].Value : null;
+    }
+
+    private IEnumerable<string> Write(List<Entry> entries)
+    {
+        var written = new List<string>();
+        var manifest = new StringBuilder("[\n");
+        for (var index = 0; index < entries.Count; index++)
+        {
+            var entry = entries[index];
+            var file = "AboutNotice" + (index + 1).ToString("00") + ".txt";
+            written.Add(WriteIfChanged(Path.Combine(OutputDirectory, file), entry.Text + "\n"));
+            manifest.Append(entry.ToJson(file)).Append(index < entries.Count - 1 ? ",\n" : "\n");
+        }
+
+        manifest.Append("]\n");
+        written.Add(WriteIfChanged(Path.Combine(OutputDirectory, "AboutNotices.json"), manifest.ToString()));
+        written.Add(WriteIfChanged(Path.Combine(OutputDirectory, "THIRD-PARTY-NOTICES.txt"), Combine(entries)));
+        return written;
+    }
+
+    private static string Combine(List<Entry> entries)
+    {
+        var text = new StringBuilder();
+        text.Append("THIRD-PARTY NOTICES\n\ncGitDiff includes the software below. Each license asks for its copyright notice and text to travel with the app.\n");
+        foreach (var entry in entries)
+        {
+            text.Append(Separator).Append(entry.Name).Append(' ').Append(entry.Version).Append("\n").Append(entry.Url).Append("\nLicense: ").Append(entry.License).Append("\n\n").Append(entry.Text).Append("\n");
+        }
+
+        return text.ToString();
+    }
+
+    private static string WriteIfChanged(string path, string content)
+    {
+        // Rewriting an identical file would make every build recompile the app.
+        if (!File.Exists(path) || File.ReadAllText(path) != content)
+        {
+            File.WriteAllText(path, content, new UTF8Encoding(false));
+        }
+
+        return path;
+    }
+
+    private static string Meta(ITaskItem item, string name)
+    {
+        var value = item.GetMetadata(name);
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
+
+    private static string Fail(string package, string problem)
+    {
+        throw new NoticeException(package + " " + problem + ".");
+    }
+
+    private sealed class NoticeException : Exception
+    {
+        public NoticeException(string message)
+            : base(message)
+        {
+        }
+    }
+
+    private sealed class Entry
+    {
+        public string Name;
+        public string Package;
+        public string Use;
+        public string Version;
+        public string Url;
+        public string License;
+        public string Text;
+
+        public string ToJson(string file)
+        {
+            return "  { \"name\": " + Quote(Name) + ", \"package\": " + Quote(Package) + ", \"version\": " + Quote(Version)
+                + ", \"use\": " + Quote(Use) + ", \"url\": " + Quote(Url) + ", \"license\": " + Quote(License) + ", \"file\": " + Quote(file) + " }";
+        }
+
+        private static string Quote(string value)
+        {
+            var escaped = value.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
+            return "\"" + escaped + "\"";
+        }
+    }
+}

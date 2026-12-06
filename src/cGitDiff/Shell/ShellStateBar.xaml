@@ -1,0 +1,125 @@
+<UserControl x:Class="cGitDiff.Shell.ShellStateBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:cGitDiff.Shell"
+             xmlns:richtext="clr-namespace:cGitDiff.RichText">
+    <UserControl.Resources>
+        <!-- The demo's .infobar: margin 0 8 6, padding 7 8 7 14, gap 12; its buttons are .btn.small. -->
+        <Thickness x:Key="ShellStateBarMargin">8,0,8,6</Thickness>
+        <Thickness x:Key="ShellStateBarPadding">14,7,8,7</Thickness>
+        <Thickness x:Key="ShellStateBarGapMargin">12,0,0,0</Thickness>
+        <Thickness x:Key="ShellStateBarGlyphMargin">0,0,6,0</Thickness>
+    </UserControl.Resources>
+
+    <!-- The action buttons are drawn here and not as the content of an InfoBar, whose template draws no content. -->
+    <ItemsControl ItemsSource="{Binding Entries}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Border x:Name="Bar"
+                        AutomationProperties.AutomationId="ShellStateBarBar"
+                        Margin="{DynamicResource ShellStateBarMargin}"
+                        Padding="{DynamicResource ShellStateBarPadding}"
+                        BorderThickness="{DynamicResource StrokeAll}"
+                        BorderBrush="{DynamicResource StrokeBrush}"
+                        Background="{DynamicResource AccentSoftBrush}"
+                        CornerRadius="{DynamicResource RRadius}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid x:Name="GlyphHost"
+                              Grid.Column="0"
+                              VerticalAlignment="Center"
+                              TextElement.Foreground="{DynamicResource AccentBrush}">
+                            <ui:SymbolIcon x:Name="Glyph"
+                                           Symbol="{Binding DisplayIcon}"
+                                           FontSize="{DynamicResource IconSizeMedium}" />
+                            <Path x:Name="PathGlyph"
+                                  AutomationProperties.AutomationId="ShellStateBarPathGlyph"
+                                  Style="{DynamicResource PathIconStyle}"
+                                  Visibility="Collapsed" />
+                        </Grid>
+                        <TextBlock Grid.Column="1"
+                                   richtext:RichTextInlines.Source="{Binding Rich}"
+                                   TextWrapping="Wrap"
+                                   Margin="{DynamicResource ShellStateBarGapMargin}"
+                                   VerticalAlignment="Center" />
+                        <ItemsControl Grid.Column="2"
+                                      ItemsSource="{Binding Actions}"
+                                      Focusable="False"
+                                      VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:Button x:Name="ActionButton"
+                                               Command="{Binding Command}"
+                                               ToolTip="{Binding ToolTip}"
+                                               ToolTipService.ShowOnDisabled="True"
+                                               AutomationProperties.Name="{Binding Label}"
+                                               Margin="{DynamicResource ShellStateBarGapMargin}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon x:Name="ActionGlyph"
+                                                           Symbol="{Binding IconSymbol}"
+                                                           FontSize="{DynamicResource IconSizeSmall}"
+                                                           Margin="{DynamicResource ShellStateBarGlyphMargin}"
+                                                           VerticalAlignment="Center"
+                                                           Visibility="Collapsed" />
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </ui:Button>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding HasIcon}" Value="True">
+                                            <Setter TargetName="ActionGlyph" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Appearance}" Value="Default">
+                                            <Setter TargetName="ActionButton" Property="Style" Value="{DynamicResource BtnSmallStyle}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Appearance}" Value="Accent">
+                                            <Setter TargetName="ActionButton" Property="Style" Value="{DynamicResource BtnSmallAccentStyle}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Appearance}" Value="Subtle">
+                                            <Setter TargetName="ActionButton" Property="Style" Value="{DynamicResource BtnSmallSubtleStyle}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                        <Setter TargetName="Bar" Property="Background" Value="{DynamicResource WarnSoftBrush}" />
+                        <Setter TargetName="GlyphHost" Property="TextElement.Foreground" Value="{DynamicResource WarnBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Severity}" Value="Error">
+                        <Setter TargetName="Bar" Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                        <Setter TargetName="GlyphHost" Property="TextElement.Foreground" Value="{DynamicResource DangerBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding HasPathIcon}" Value="True">
+                        <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="PathGlyph" Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding PathIcon}" Value="Commit">
+                        <Setter TargetName="PathGlyph" Property="Data" Value="{DynamicResource IconCommitGeometry}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding PathIcon}" Value="Pick">
+                        <Setter TargetName="PathGlyph" Property="Data" Value="{DynamicResource IconPickGeometry}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding PathIcon}" Value="Bisect">
+                        <Setter TargetName="PathGlyph" Property="Data" Value="{DynamicResource IconBisectGeometry}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding PathIcon}" Value="Crosshair">
+                        <Setter TargetName="PathGlyph" Property="Data" Value="{DynamicResource IconCrosshairGeometry}" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

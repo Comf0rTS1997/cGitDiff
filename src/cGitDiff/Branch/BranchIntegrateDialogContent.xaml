@@ -1,0 +1,26 @@
+<UserControl x:Class="cGitDiff.Branch.BranchIntegrateDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="{DynamicResource DialogMaxWidth}">
+        <TextBlock Text="{Binding TargetLabel}" Style="{StaticResource PickerDialogLabelStyle}" />
+        <ComboBox ItemsSource="{Binding Targets}"
+                  SelectedItem="{Binding SelectedTarget}"
+                  HorizontalAlignment="Stretch" />
+
+        <StackPanel Visibility="{Binding IsMerge, Converter={StaticResource PickerBooleanToVisibility}}">
+            <TextBlock Text="Strategy" Style="{StaticResource PickerDialogLabelStyle}" />
+            <RadioButton GroupName="BranchMergeMode"
+                         Content="Fast-forward when possible, otherwise create a merge commit"
+                         Style="{StaticResource PickerDialogRadioStyle}"
+                         IsChecked="{Binding IsFastForward}" />
+            <RadioButton GroupName="BranchMergeMode"
+                         Content="Always create a merge commit (--no-ff)"
+                         Style="{StaticResource PickerDialogRadioStyle}"
+                         IsChecked="{Binding IsNoFastForward}" />
+            <RadioButton GroupName="BranchMergeMode"
+                         Content="Squash into staged changes (--squash)"
+                         Style="{StaticResource PickerDialogRadioStyle}"
+                         IsChecked="{Binding IsSquash}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

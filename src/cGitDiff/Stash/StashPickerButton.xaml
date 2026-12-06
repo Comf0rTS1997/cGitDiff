@@ -1,0 +1,116 @@
+<UserControl x:Class="cGitDiff.Stash.StashPickerButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:picker="clr-namespace:cGitDiff.Picker">
+    <UserControl.Resources>
+        <!-- The lid swings open about its hinge and stays open until the ball is in. -->
+        <Storyboard x:Key="StashLidOpenStoryboard" x:Shared="False">
+            <DoubleAnimation Storyboard.TargetName="LidRotation"
+                             Storyboard.TargetProperty="Angle"
+                             To="{StaticResource StashLidOpenAngle}"
+                             Duration="{StaticResource StashLidOpenDuration}"
+                             EasingFunction="{StaticResource StashLidOpenEase}" />
+        </Storyboard>
+
+        <Storyboard x:Key="StashLidCloseStoryboard" x:Shared="False" FillBehavior="Stop">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LidRotation" Storyboard.TargetProperty="Angle">
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashLidCloseTime}"
+                                      Value="{StaticResource StashLidClosedAngle}"
+                                      EasingFunction="{StaticResource StashLidCloseEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashLidSettleTime}"
+                                      Value="{StaticResource StashLidSettleAngle}"
+                                      EasingFunction="{StaticResource StashLidSettleEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashLidRestTime}"
+                                      Value="{StaticResource StashLidClosedAngle}"
+                                      EasingFunction="{StaticResource StashLidRestEase}" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+
+        <Storyboard x:Key="StashShakeStoryboard" x:Shared="False" FillBehavior="Stop">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ShakeRotation" Storyboard.TargetProperty="Angle">
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeTime1}" Value="{StaticResource StashShakeAngle1}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeTime2}" Value="{StaticResource StashShakeAngle2}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeTime3}" Value="{StaticResource StashShakeAngle3}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeTime4}" Value="{StaticResource StashShakeAngle4}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeTime5}" Value="{StaticResource StashShakeAngle5}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeTimeRest}" Value="{StaticResource StashShakeAngleRest}" EasingFunction="{StaticResource StashShakeEase}" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+
+        <!-- The lid closes first and the icon calms to rest meanwhile, then shakes; nothing waits to begin, so a swing already under way hands over without a stall. -->
+        <Storyboard x:Key="StashLidCloseShakeStoryboard" x:Shared="False" FillBehavior="Stop">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LidRotation" Storyboard.TargetProperty="Angle">
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashLidCloseTime}"
+                                      Value="{StaticResource StashLidClosedAngle}"
+                                      EasingFunction="{StaticResource StashLidCloseEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashLidSettleTime}"
+                                      Value="{StaticResource StashLidSettleAngle}"
+                                      EasingFunction="{StaticResource StashLidSettleEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashLidRestTime}"
+                                      Value="{StaticResource StashLidClosedAngle}"
+                                      EasingFunction="{StaticResource StashLidRestEase}" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ShakeRotation" Storyboard.TargetProperty="Angle">
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashLidRestTime}" Value="{StaticResource StashShakeAngleRest}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeLateTime1}" Value="{StaticResource StashShakeAngle1}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeLateTime2}" Value="{StaticResource StashShakeAngle2}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeLateTime3}" Value="{StaticResource StashShakeAngle3}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeLateTime4}" Value="{StaticResource StashShakeAngle4}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeLateTime5}" Value="{StaticResource StashShakeAngle5}" EasingFunction="{StaticResource StashShakeEase}" />
+                <EasingDoubleKeyFrame KeyTime="{StaticResource StashShakeLateTimeRest}" Value="{StaticResource StashShakeAngleRest}" EasingFunction="{StaticResource StashShakeEase}" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+    </UserControl.Resources>
+    <Grid>
+        <ui:Button x:Name="ToggleButton"
+                   Style="{StaticResource PickerStatusButtonStyle}"
+                   Width="{DynamicResource IconButtonSize}"
+                   Padding="{DynamicResource ThicknessNone}"
+                   Command="{Binding ToggleCommand}"
+                   IsEnabled="{Binding IsAvailable}"
+                   ToolTip="{Binding ButtonToolTip}"
+                   ToolTipService.ShowOnDisabled="True">
+            <Viewbox x:Name="BinIcon"
+                     Width="{StaticResource StashBinIconSize}"
+                     Height="{StaticResource StashBinIconSize}"
+                     RenderTransformOrigin="0.5,0.5"
+                     IsHitTestVisible="False">
+                <Viewbox.RenderTransform>
+                    <RotateTransform x:Name="ShakeRotation" />
+                </Viewbox.RenderTransform>
+                <Grid Width="{StaticResource IconPathSize}" Height="{StaticResource IconPathSize}">
+                    <Path x:Name="BodyPath"
+                          Style="{StaticResource PathIconStyle}"
+                          Data="{StaticResource StashBinBodyGeometry}" />
+                    <Path x:Name="LidPath"
+                          Style="{StaticResource PathIconStyle}"
+                          Data="{StaticResource StashBinLidGeometry}">
+                        <Path.RenderTransform>
+                            <RotateTransform x:Name="LidRotation"
+                                             CenterX="{StaticResource StashBinHingeX}"
+                                             CenterY="{StaticResource StashBinHingeY}" />
+                        </Path.RenderTransform>
+                    </Path>
+                </Grid>
+            </Viewbox>
+        </ui:Button>
+        <Border HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                IsHitTestVisible="False"
+                MinWidth="{DynamicResource StashBadgeSize}"
+                Height="{DynamicResource StashBadgeSize}"
+                Padding="{DynamicResource StashBadgePadding}"
+                CornerRadius="{DynamicResource StashBadgeRadius}"
+                Background="{DynamicResource T3Brush}"
+                Visibility="{Binding HasStashes, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="{Binding Count}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="{DynamicResource StashBadgeFontSize}"
+                       FontWeight="{DynamicResource FontWeightStrong}"
+                       Foreground="{DynamicResource CardSolidBrush}" />
+        </Border>
+        <picker:PickerFlyout PlacementTarget="{Binding ElementName=ToggleButton}" Alignment="Right" />
+    </Grid>
+</UserControl>

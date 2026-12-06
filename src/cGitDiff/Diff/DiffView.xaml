@@ -1,0 +1,306 @@
+<UserControl x:Class="cGitDiff.Diff.DiffView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:palette="clr-namespace:cGitDiff.Palette"
+             xmlns:local="clr-namespace:cGitDiff.Diff"
+             Focusable="True">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                BorderThickness="{StaticResource StrokeBottom}"
+                BorderBrush="{DynamicResource DividerBrush}"
+                Padding="{StaticResource DiffHeaderPadding}"
+                MinHeight="{StaticResource DiffHeaderMinHeight}"
+                Visibility="{Binding HasFile, Converter={StaticResource BooleanToVisibility}}">
+            <local:DiffHeaderPanel x:Name="HeaderPanel" VerticalAlignment="Center">
+                <local:DiffHeaderPathPanel VerticalAlignment="Center">
+                    <Border Style="{StaticResource StatusBadgeStyle}"
+                            Margin="{DynamicResource ThicknessRightMd}"
+                            Tag="{Binding StatusLetter}"
+                            ToolTip="{Binding StatusKind}">
+                        <TextBlock HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource DiffHeaderTextStyle}"
+                                   Text="{Binding StatusLetter}" />
+                    </Border>
+                    <local:DiffHeaderPathTextPanel local:DiffHeaderPathPanel.IsShrinkable="True"
+                                                   MinFolderWidth="{StaticResource DiffHeaderFolderMinWidth}"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip="{Binding PathToolTip}">
+                        <TextBlock Style="{StaticResource DiffHeaderTextStyle}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource T2Brush}">
+                            <Run Text="{Binding RenamedFromText, Mode=OneWay}" /><Run Text="{Binding PathDirectory, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource DiffHeaderTextStyle}"
+                                   TextTrimming="CharacterEllipsis"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding PathStem}" />
+                        <TextBlock Style="{StaticResource DiffHeaderTextStyle}"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding PathExtension}" />
+                    </local:DiffHeaderPathTextPanel>
+                    <Border Style="{StaticResource DiffLfsPillStyle}"
+                            Visibility="{Binding IsLfsFile, Converter={StaticResource BooleanToVisibility}}">
+                        <TextBlock VerticalAlignment="Center" Text="LFS" />
+                    </Border>
+                    <ui:SymbolIcon Margin="{DynamicResource ThicknessLeftSm}"
+                                   Symbol="LockClosed24"
+                                   FontSize="{DynamicResource IconSizeSmall}"
+                                   ToolTip="{Binding LfsLockToolTip}"
+                                   Visibility="{Binding HasLfsLock, Converter={StaticResource BooleanToVisibility}}">
+                        <ui:SymbolIcon.Style>
+                            <Style TargetType="{x:Type ui:SymbolIcon}">
+                                <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLfsLockMine}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:SymbolIcon.Style>
+                    </ui:SymbolIcon>
+                    <TextBlock Margin="{DynamicResource ThicknessLeftMd}"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource DiffHeaderNoteStyle}"
+                               Text="binary"
+                               Visibility="{Binding IsBinaryFile, Converter={StaticResource BooleanToVisibility}}" />
+                    <TextBlock Margin="{DynamicResource ThicknessLeftMd}"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource DiffHeaderCountsStyle}"
+                               Visibility="{Binding ShowLineCounts, Converter={StaticResource BooleanToVisibility}}">
+                        <Run Foreground="{DynamicResource AddMarkBrush}" Text="{Binding AddedCount, StringFormat=+{0}, Mode=OneWay}" /><Run Text=" " /><Run Foreground="{DynamicResource DelMarkBrush}" Text="{Binding RemovedCount, StringFormat=&#x2212;{0}, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock x:Name="LargeFileNote"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource DiffHeaderNoteStyle}"
+                               Text="{Binding LargeFileNote}"
+                               Visibility="{Binding LargeFileNote, Converter={StaticResource NullToVisibility}}" />
+                </local:DiffHeaderPathPanel>
+
+                <Border local:DiffHeaderPanel.FoldId="{x:Static local:DiffHeaderFold.Context}"
+                        local:DiffHeaderPanel.FoldRank="1"
+                        VerticalAlignment="Center">
+                    <ui:Button x:Name="ContextButton"
+                               Style="{StaticResource BtnSmallSubtleStyle}"
+                               Height="{DynamicResource IconButtonSize}"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               ToolTip="{Binding ContextToolTip}"
+                               ToolTipService.ShowOnDisabled="True"
+                               IsEnabled="{Binding IsContextActive}"
+                               Click="OnContextClick"
+                               Visibility="{Binding CanReload, Converter={StaticResource BooleanToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowAutofitHeight24" Style="{StaticResource DiffHeaderCompactIconStyle}" />
+                            <TextBlock Style="{StaticResource DiffHeaderLabelStyle}" Text="{Binding ContextLabel}" />
+                        </StackPanel>
+                    </ui:Button>
+                </Border>
+
+                <Border local:DiffHeaderPanel.FoldId="{x:Static local:DiffHeaderFold.Whitespace}"
+                        local:DiffHeaderPanel.FoldRank="2"
+                        VerticalAlignment="Center">
+                    <ui:Button x:Name="WhitespaceButton"
+                               Style="{StaticResource BtnSmallSubtleStyle}"
+                               Height="{DynamicResource IconButtonSize}"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               ToolTip="{Binding WhitespaceToolTip}"
+                               Click="OnWhitespaceClick"
+                               Visibility="{Binding CanReload, Converter={StaticResource BooleanToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Checkmark24"
+                                           Style="{StaticResource DiffHeaderLabelIconStyle}"
+                                           Visibility="{Binding IsWhitespaceIgnored, Converter={StaticResource BooleanToVisibility}}" />
+                            <ui:SymbolIcon Symbol="Spacebar24" Style="{StaticResource DiffHeaderCompactIconStyle}" />
+                            <TextBlock Style="{StaticResource DiffHeaderLabelStyle}" Text="{Binding WhitespaceLabel}" />
+                        </StackPanel>
+                    </ui:Button>
+                </Border>
+
+                <Border local:DiffHeaderPanel.FoldId="{x:Static local:DiffHeaderFold.Changes}"
+                        local:DiffHeaderPanel.FoldRank="3"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal"
+                                Visibility="{Binding IsTextState, Converter={StaticResource BooleanToVisibility}}">
+                        <ui:Button Style="{StaticResource IbStyle}"
+                                   Margin="{DynamicResource ThicknessLeftMd}"
+                                   Icon="{ui:SymbolIcon ArrowUp24}"
+                                   ToolTip="{palette:ShortcutTip Previous change, PreviousChange}"
+                                   Command="{Binding PreviousChangeCommand}" />
+                        <ui:Button Style="{StaticResource IbStyle}"
+                                   Margin="{DynamicResource ThicknessLeftMd}"
+                                   Icon="{ui:SymbolIcon ArrowDown24}"
+                                   ToolTip="{palette:ShortcutTip Next change, NextChange}"
+                                   Command="{Binding NextChangeCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <Border local:DiffHeaderPanel.FoldId="{x:Static local:DiffHeaderFold.Mode}"
+                        local:DiffHeaderPanel.FoldRank="4"
+                        VerticalAlignment="Center">
+                    <Border Style="{StaticResource SegContainerStyle}"
+                            Margin="{DynamicResource ThicknessLeftMd}"
+                            Visibility="{Binding IsTextState, Converter={StaticResource BooleanToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource SegRadioStyle}"
+                                         GroupName="DiffMode"
+                                         IsChecked="{Binding IsInline, Mode=OneWay}"
+                                         ToolTip="{palette:ShortcutTip Inline, ToggleDiffMode}"
+                                         Command="{Binding SetModeCommand}"
+                                         CommandParameter="{x:Static local:DiffViewMode.Inline}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="TextAlignLeft24" Style="{StaticResource DiffHeaderLabelIconStyle}" />
+                                    <TextBlock Style="{StaticResource DiffHeaderLabelStyle}" Text="Inline" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource SegRadioStyle}"
+                                         GroupName="DiffMode"
+                                         IsChecked="{Binding IsSplit, Mode=OneWay}"
+                                         ToolTip="{palette:ShortcutTip Side by side, ToggleDiffMode}"
+                                         Command="{Binding SetModeCommand}"
+                                         CommandParameter="{x:Static local:DiffViewMode.Split}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="SplitVertical24" Style="{StaticResource DiffHeaderLabelIconStyle}" />
+                                    <TextBlock Style="{StaticResource DiffHeaderLabelStyle}" Text="Split" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+                </Border>
+
+                <Border local:DiffHeaderPanel.FoldId="{x:Static local:DiffHeaderFold.WholeFile}"
+                        local:DiffHeaderPanel.FoldRank="5"
+                        VerticalAlignment="Center">
+                    <ui:Button x:Name="WholeFileButton"
+                               Style="{StaticResource IbStyle}"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               ToolTip="{Binding WholeFileToolTip}"
+                               AutomationProperties.Name="{Binding WholeFileToolTip}"
+                               Command="{Binding ToggleWholeFileCommand}"
+                               Visibility="{Binding CanReload, Converter={StaticResource BooleanToVisibility}}">
+                        <ui:SymbolIcon FontSize="{DynamicResource IconSizeMedium}">
+                            <ui:SymbolIcon.Style>
+                                <Style TargetType="{x:Type ui:SymbolIcon}">
+                                    <Setter Property="Symbol" Value="ArrowMaximizeVertical24" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWholeFile}" Value="True">
+                                            <Setter Property="Symbol" Value="ArrowMinimizeVertical24" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                    </ui:Button>
+                </Border>
+
+                <ui:Button x:Name="MoreButton"
+                           Style="{StaticResource IbStyle}"
+                           VerticalAlignment="Center"
+                           Margin="{DynamicResource ThicknessLeftMd}"
+                           Icon="{ui:SymbolIcon MoreHorizontal24}"
+                           ToolTip="More"
+                           Click="OnMoreClick" />
+            </local:DiffHeaderPanel>
+        </Border>
+
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Banners}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource DiffInfoBarStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Info24"
+                                           FontSize="{DynamicResource IconSizeMedium}"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           Margin="{DynamicResource ThicknessRightMd}" />
+                            <TextBlock VerticalAlignment="Center"
+                                       Foreground="{DynamicResource T1Brush}"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding}" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid Grid.Row="2">
+            <local:DiffTextHost x:Name="TextHost"
+                                Visibility="{Binding IsTextState, Converter={StaticResource BooleanToVisibility}}" />
+
+            <local:DiffImagePanel Visibility="{Binding IsImageState, Converter={StaticResource BooleanToVisibility}}" />
+
+            <StackPanel Style="{StaticResource EmptyStatePanelStyle}"
+                        Visibility="{Binding IsMessageState, Converter={StaticResource BooleanToVisibility}}">
+                <ui:SymbolIcon HorizontalAlignment="Center"
+                               Margin="{DynamicResource ThicknessBottomMd}"
+                               Symbol="{Binding MessageSymbol}"
+                               FontSize="{DynamicResource IconSizeHero}"
+                               Foreground="{DynamicResource T3Brush}" />
+                <TextBlock Style="{StaticResource EmptyStateTitleStyle}"
+                           Text="{Binding MessageTitle}" />
+                <TextBlock Style="{StaticResource EmptyStateTextStyle}"
+                           Text="{Binding MessageDetail}" />
+                <ui:Button HorizontalAlignment="Center"
+                           Margin="{DynamicResource ThicknessTopMd}"
+                           Style="{StaticResource BtnSmallAccentStyle}"
+                           Content="Load diff"
+                           Command="{Binding LoadDiffAnywayCommand}"
+                           Visibility="{Binding ShowLoadDiff, Converter={StaticResource BooleanToVisibility}}" />
+            </StackPanel>
+
+            <ProgressBar VerticalAlignment="Top"
+                         IsIndeterminate="True"
+                         Height="{DynamicResource StatusProgressHeight}"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibility}}" />
+
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="{StaticResource DiffSelectionBarMargin}"
+                    Padding="{StaticResource DiffSelectionBarPadding}"
+                    CornerRadius="{DynamicResource R2Radius}"
+                    BorderThickness="{StaticResource StrokeAll}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
+                    Background="{DynamicResource FlyoutBrush}"
+                    Effect="{DynamicResource ShadowEffect}"
+                    Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibility}}">
+                <StackPanel Orientation="Horizontal" TextElement.FontSize="{DynamicResource FontSizeRow}">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding SelectionText}" />
+                    <ui:Button Style="{StaticResource BtnSmallAccentStyle}"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               Command="{Binding StageSelectedLinesCommand}"
+                               Visibility="{Binding CanStageSelection, Converter={StaticResource BooleanToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock VerticalAlignment="Center" Text="Stage lines" />
+                            <Border Style="{StaticResource KbdStyle}" Margin="{DynamicResource DiffKeyChipMargin}"><TextBlock Text="S" /></Border>
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Style="{StaticResource BtnSmallStyle}"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               Content="Discard lines"
+                               Command="{Binding DiscardSelectedLinesCommand}"
+                               Visibility="{Binding CanDiscardSelection, Converter={StaticResource BooleanToVisibility}}" />
+                    <ui:Button Style="{StaticResource BtnSmallAccentStyle}"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               Command="{Binding UnstageSelectedLinesCommand}"
+                               Visibility="{Binding CanUnstageSelection, Converter={StaticResource BooleanToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock VerticalAlignment="Center" Text="Unstage lines" />
+                            <Border Style="{StaticResource KbdStyle}" Margin="{DynamicResource DiffKeyChipMargin}"><TextBlock Text="U" /></Border>
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Style="{StaticResource IbSmStyle}"
+                               Margin="{DynamicResource ThicknessLeftMd}"
+                               Icon="{ui:SymbolIcon Dismiss24}"
+                               ToolTip="{palette:ShortcutTip Clear selection, ClearSelection}"
+                               Command="{Binding ClearSelectionCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

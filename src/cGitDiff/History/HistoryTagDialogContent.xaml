@@ -1,0 +1,27 @@
+<UserControl x:Class="cGitDiff.History.HistoryTagDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel MaxWidth="{DynamicResource DialogMaxWidth}">
+        <TextBlock Text="{Binding Target}"
+                   TextWrapping="Wrap"
+                   Style="{StaticResource SecondaryTextStyle}"
+                   Margin="{DynamicResource ThicknessBottomMd}" />
+        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                    PlaceholderText="Tag name" />
+        <TextBlock Text="{Binding Error}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource SemanticDangerBrush}"
+                   Margin="{DynamicResource ThicknessTopSm}" />
+        <CheckBox Content="Annotated tag (with a message)"
+                  IsChecked="{Binding IsAnnotated}"
+                  Margin="{DynamicResource ThicknessTopMd}" />
+        <ui:TextBox Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
+                    PlaceholderText="Tag message"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    MinLines="{DynamicResource HistoryTagMessageLines}"
+                    Margin="{DynamicResource ThicknessTopSm}"
+                    IsEnabled="{Binding IsAnnotated}" />
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,130 @@
+<UserControl x:Class="cGitDiff.Palette.PaletteOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:palette="clr-namespace:cGitDiff.Palette"
+             Visibility="{Binding IsOpen, Converter={StaticResource BooleanToVisibility}}">
+    <Grid>
+        <Border x:Name="Scrim" Background="{DynamicResource SmokeBrush}">
+            <Border.InputBindings>
+                <MouseBinding Gesture="LeftClick" Command="{Binding CloseCommand}" />
+            </Border.InputBindings>
+        </Border>
+
+        <!-- While the card grows it is clipped, which would cut off its own shadow, so this frame casts the shadow until the clip is gone. -->
+        <Decorator x:Name="CardFrame">
+            <!-- The code-behind places the card over its anchor and grows it out of the anchor's box. -->
+            <Border x:Name="Card"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Width="{DynamicResource PaletteWidth}"
+                    CornerRadius="{DynamicResource RadiusMedium}"
+                    BorderThickness="{DynamicResource StrokeAll}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
+                    Background="{DynamicResource FlyoutBrush}"
+                    Effect="{DynamicResource ShadowDlgEffect}">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="CardShift" />
+                </Border.RenderTransform>
+                <DockPanel x:Name="CardContent">
+                    <Border DockPanel.Dock="Top"
+                            BorderThickness="{DynamicResource StrokeBottom}"
+                            BorderBrush="{DynamicResource DividerBrush}">
+                        <ui:TextBox x:Name="QueryBox"
+                                    Style="{StaticResource ShellBareInputStyle}"
+                                    Height="{StaticResource PaletteQueryHeight}"
+                                    Padding="{StaticResource PaletteQueryPadding}"
+                                    FontSize="{DynamicResource FontSizeInput}"
+                                    Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="{Binding Placeholder}">
+                            <ui:TextBox.InputBindings>
+                                <KeyBinding Key="Down" Command="{Binding MoveNextCommand}" />
+                                <KeyBinding Key="Up" Command="{Binding MovePreviousCommand}" />
+                                <KeyBinding Key="Return" Command="{Binding RunSelectedCommand}" />
+                                <KeyBinding Key="Escape" Command="{Binding CloseCommand}" />
+                            </ui:TextBox.InputBindings>
+                        </ui:TextBox>
+                    </Border>
+
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="{Binding StatusText}"
+                               TextWrapping="Wrap"
+                               Margin="{DynamicResource ThicknessTopMd}"
+                               Foreground="{DynamicResource DangerBrush}"
+                               Visibility="{Binding StatusText, Converter={StaticResource NullToVisibility}}" />
+
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="No matches"
+                               Height="{StaticResource PaletteNoMatchesHeight}"
+                               Padding="{DynamicResource ThicknessHorizontalLg}"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource PlaceholderTextStyle}"
+                               FontSize="{DynamicResource FontSizeRow}"
+                               Foreground="{DynamicResource T3Brush}"
+                               Visibility="{Binding ShowNoMatches, Converter={StaticResource BooleanToVisibility}}" />
+
+                    <ListBox x:Name="Results"
+                             ItemContainerStyle="{StaticResource ListRowPlainStyle}"
+                             ItemsSource="{Binding Items}"
+                             SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                             MaxHeight="{DynamicResource PaletteMaxHeight}"
+                             Margin="{StaticResource PaletteListPadding}"
+                             BorderThickness="{DynamicResource ThicknessNone}"
+                             Background="{DynamicResource TransparentHitTestBrush}"
+                             Focusable="False"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="OnSelectionChanged"
+                             Visibility="{Binding HasItems, Converter={StaticResource BooleanToVisibility}}">
+                        <ListBox.Resources>
+                            <StaticResource x:Key="ListRowHeight" ResourceKey="PaletteRowHeight" />
+                            <StaticResource x:Key="ListRowPadding" ResourceKey="ThicknessHorizontalLg" />
+                        </ListBox.Resources>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type palette:PaletteItem}">
+                                <Grid Background="{DynamicResource TransparentHitTestBrush}">
+                                    <Grid.InputBindings>
+                                        <MouseBinding Gesture="LeftClick"
+                                                      Command="{Binding DataContext.ActivateCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                                                      CommandParameter="{Binding}" />
+                                    </Grid.InputBindings>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:SymbolIcon Grid.Column="0"
+                                                   Symbol="{Binding Icon}"
+                                                   FontSize="{DynamicResource IconSizeMedium}"
+                                                   Margin="{DynamicResource ThicknessRightMd}" />
+                                    <palette:PaletteHighlightText Grid.Column="1"
+                                                                  Label="{Binding Label}"
+                                                                  Highlights="{Binding Highlights}"
+                                                                  TextTrimming="CharacterEllipsis"
+                                                                  VerticalAlignment="Center" />
+                                    <Border Grid.Column="2"
+                                            Style="{StaticResource KbdStyle}"
+                                            Margin="{DynamicResource ThicknessHorizontalMd}"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding HasShortcut, Converter={StaticResource BooleanToVisibility}}">
+                                        <TextBlock Text="{Binding Shortcut}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding KindText}"
+                                               Width="{StaticResource PaletteKindColumnWidth}"
+                                               TextAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               FontSize="{DynamicResource FontSizeSmall}"
+                                               Foreground="{DynamicResource T3Brush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Decorator>
+    </Grid>
+</UserControl>

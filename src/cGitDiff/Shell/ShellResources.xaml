@@ -1,0 +1,127 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:local="clr-namespace:cGitDiff.Shell">
+
+    <!-- Git log drawer. -->
+    <Thickness x:Key="GitLogCardMargin">8,6,8,0</Thickness>
+    <Thickness x:Key="GitLogHeaderPadding">14,4,8,4</Thickness>
+    <Thickness x:Key="GitLogRowPadding">14,1,14,1</Thickness>
+    <Thickness x:Key="GitLogRunBoxPadding">14,4,8,4</Thickness>
+    <GridLength x:Key="GitLogTimeColumnWidth">64</GridLength>
+    <GridLength x:Key="GitLogFolderColumnWidth">120</GridLength>
+    <GridLength x:Key="GitLogMarkColumnWidth">20</GridLength>
+    <GridLength x:Key="GitLogSummaryColumnWidth">120</GridLength>
+    <Thickness x:Key="GitLogOutputMargin">84,0,0,4</Thickness>
+    <sys:Double x:Key="GitLogOutputMaxHeight">160</sys:Double>
+
+    <!-- Status bar. -->
+    <sys:Double x:Key="StatusUpstreamMaxWidth">220</sys:Double>
+
+    <!-- The HEAD item of the status bar: 520 wide at most, 6 apart. -->
+    <sys:Double x:Key="StatusHeadItemMaxWidth">520</sys:Double>
+    <sys:Double x:Key="StatusHeadSubjectMaxWidth">240</sys:Double>
+    <Thickness x:Key="StatusHeadGap">6,0,6,0</Thickness>
+    <Thickness x:Key="StatusHeadMetaMargin">6,0,0,0</Thickness>
+
+    <!-- The change count on the Changes tab. -->
+    <Thickness x:Key="CommandBadgeMargin">5,0,0,0</Thickness>
+    <Thickness x:Key="CommandBadgePadding">5,0,5,0</Thickness>
+    <CornerRadius x:Key="CommandBadgeRadius">8</CornerRadius>
+
+    <!-- Status bar icon buttons and the failure dot. -->
+    <sys:Double x:Key="StatusFailureDotSize">6</sys:Double>
+    <Thickness x:Key="StatusFailureDotMargin">0,3,4,0</Thickness>
+
+    <!-- The mode strip bleeds to the window edge, so this is minus the left StatusBarPadding. -->
+    <Thickness x:Key="ShellStatusModeStripMargin">-14,0,0,0</Thickness>
+
+    <!-- The search box in the middle of the command bar: narrower than the palette it opens, never so narrow its watermark is lost. -->
+    <sys:Double x:Key="ShellSearchBoxWidth">360</sys:Double>
+    <sys:Double x:Key="ShellSearchBoxMinWidth">160</sys:Double>
+
+    <!-- Sync buttons. -->
+    <Thickness x:Key="SyncBadgeMargin">0,1,0,0</Thickness>
+    <Thickness x:Key="SyncDotMargin">0,4,4,0</Thickness>
+    <sys:Double x:Key="SyncBadgeMinSize">14</sys:Double>
+    <Thickness x:Key="SyncBadgePadding">3,0,3,0</Thickness>
+    <CornerRadius x:Key="SyncBadgeRadius">7</CornerRadius>
+    <Thickness x:Key="SyncChevronMargin">-3,0,0,0</Thickness>
+
+    <!-- Repository dialogs. -->
+    <sys:Double x:Key="RepositoryDialogFieldWidth">420</sys:Double>
+
+    <!-- WPF draws a text box's text 2 px inside its padding, so the placeholder starts there too. -->
+    <Thickness x:Key="ShellBareInputTextInset">2,0,2,0</Thickness>
+
+    <!-- The palette and git log inputs: no box, no focus bar, no clear button; it stands alone because the stock style's triggers swap the template back. -->
+    <Style x:Key="ShellBareInputStyle" TargetType="{x:Type ui:TextBox}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource T1Brush}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ThicknessNone}" />
+        <Setter Property="Background" Value="{DynamicResource TransparentHitTestBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ui:TextBox}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <!-- No margin here: the text box hands its Padding to this scroll viewer itself. -->
+                        <ScrollViewer x:Name="PART_ContentHost"
+                                      VerticalAlignment="Center"
+                                      Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollBarVisibility="Hidden" />
+                        <TextBlock x:Name="Placeholder"
+                                   Margin="{TemplateBinding Padding}"
+                                   Padding="{StaticResource ShellBareInputTextInset}"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Text="{TemplateBinding PlaceholderText}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource T3Brush}"
+                                   Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The command bar search: drawn as a .tb field with a leading glyph and a watermark, but it is a button that opens the palette. -->
+    <Style x:Key="ShellSearchBoxStyle" TargetType="{x:Type ui:Button}" BasedOn="{themes:ThemeSharedStyle {x:Type ui:Button}}">
+        <Setter Property="Appearance" Value="Secondary" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource FieldPadding}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    </Style>
+
+    <!-- .vsel text: secondary until the pointer or the active view makes it primary. -->
+    <Style x:Key="ViewTabTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type ui:Button}}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate DataType="{x:Type local:ShellSyncViewModel}">
+        <local:ShellSyncBar />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:ShellRepositoryDialogViewModel}">
+        <local:ShellRepositoryDialogContent />
+    </DataTemplate>
+
+</ResourceDictionary>

@@ -1,0 +1,40 @@
+<UserControl x:Class="cGitDiff.Branch.BranchCreateDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:picker="clr-namespace:cGitDiff.Picker">
+    <StackPanel MaxWidth="{DynamicResource DialogMaxWidth}">
+        <TextBlock Text="Branch name" Style="{StaticResource PickerDialogLabelStyle}" />
+        <ui:TextBox x:Name="NameBox"
+                    PlaceholderText="feature/my-change"
+                    Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+        <TextBlock Text="Letters, digits, - _ . /" Style="{StaticResource PickerDialogHintStyle}" />
+        <TextBlock Text="{Binding Error}" Style="{StaticResource PickerDialogErrorStyle}" />
+
+        <StackPanel Visibility="{Binding ShowStartSummary, Converter={StaticResource PickerBooleanToVisibility}}">
+            <TextBlock Text="Start from" Style="{StaticResource PickerDialogLabelStyle}" />
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right"
+                           Style="{StaticResource BtnSmallSubtleStyle}"
+                           Content="Change"
+                           Margin="{DynamicResource ThicknessLeftMd}"
+                           ToolTip="Start from another branch, tag or commit"
+                           Command="{Binding EditStartCommand}" />
+                <picker:PickerCommitLine DataContext="{Binding StartSummary}" />
+            </DockPanel>
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding ShowStartEditor, Converter={StaticResource PickerBooleanToVisibility}}">
+            <TextBlock Text="Start from (branch, tag or commit)" Style="{StaticResource PickerDialogLabelStyle}" />
+            <ui:TextBox Text="{Binding StartPoint, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+
+        <CheckBox Content="Switch to the new branch"
+                  Style="{StaticResource PickerDialogOptionStyle}"
+                  IsChecked="{Binding CheckoutAfter}" />
+        <CheckBox Content="{Binding TrackText}"
+                  Style="{StaticResource PickerDialogOptionStyle}"
+                  IsChecked="{Binding Track}"
+                  Visibility="{Binding IsRemoteStart, Converter={StaticResource PickerBooleanToVisibility}}" />
+    </StackPanel>
+</UserControl>

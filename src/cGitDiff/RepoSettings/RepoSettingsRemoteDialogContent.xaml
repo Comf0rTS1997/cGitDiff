@@ -1,0 +1,31 @@
+<UserControl x:Class="cGitDiff.RepoSettings.RepoSettingsRemoteDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel MaxWidth="{DynamicResource DialogMaxWidth}">
+        <StackPanel Margin="{DynamicResource RepoSettingsFieldMargin}">
+            <TextBlock Text="Remote name"
+                       Style="{StaticResource FieldLabelStyle}"
+                       Margin="{DynamicResource FieldLabelMargin}" />
+            <ui:TextBox x:Name="NameBox"
+                        PlaceholderText="origin"
+                        Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="{Binding NameError}"
+                       Style="{StaticResource FieldErrorTextStyle}"
+                       Margin="{DynamicResource ThicknessTopSm}"
+                       Visibility="{Binding NameError, Converter={StaticResource NullToVisibility}}" />
+        </StackPanel>
+
+        <StackPanel Margin="{DynamicResource RepoSettingsFieldMargin}">
+            <TextBlock Text="URL or folder"
+                       Style="{StaticResource FieldLabelStyle}"
+                       Margin="{DynamicResource FieldLabelMargin}" />
+            <ui:TextBox PlaceholderText="https://example.com/team/project.git"
+                        Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="{Binding UrlError}"
+                       Style="{StaticResource FieldErrorTextStyle}"
+                       Margin="{DynamicResource ThicknessTopSm}"
+                       Visibility="{Binding UrlError, Converter={StaticResource NullToVisibility}}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

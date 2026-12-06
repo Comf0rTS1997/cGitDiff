@@ -1,0 +1,11 @@
+<UserControl x:Class="cGitDiff.Rebase.RebaseMessageDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TextBox Width="{DynamicResource RebaseMessageDialogWidth}"
+             Height="{DynamicResource RebaseMessageDialogHeight}"
+             Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+             AcceptsReturn="True"
+             VerticalScrollBarVisibility="Auto"
+             FontFamily="{DynamicResource CodeFontFamily}"
+             FontSize="{DynamicResource FontSizeCode}" />
+</UserControl>

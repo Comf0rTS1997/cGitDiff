@@ -1,0 +1,421 @@
+<UserControl x:Class="cGitDiff.History.HistoryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:palette="clr-namespace:cGitDiff.Palette"
+             xmlns:local="clr-namespace:cGitDiff.History">
+    <UserControl.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="HistoryGlobalResources.xaml" />
+        </ResourceDictionary.MergedDictionaries>
+
+        <!-- The Global map and its search box, shown for the Global view. -->
+        <DataTemplate DataType="{x:Type local:HistoryGlobalViewModel}">
+            <local:HistoryGlobalView />
+        </DataTemplate>
+
+        <DataTemplate x:Key="HistoryGlobalHeaderTemplate" DataType="{x:Type local:HistoryGlobalViewModel}">
+            <StackPanel Orientation="Horizontal">
+                <ui:TextBox Width="{StaticResource HistoryGlobalSearchWidth}"
+                            Margin="{DynamicResource ThicknessRightSm}"
+                            PlaceholderText="Search message, author, SHA or branch"
+                            ClearButtonEnabled="True"
+                            Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="Search the map">
+                    <ui:TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding NextHitCommand}" />
+                        <KeyBinding Key="Return" Modifiers="Shift" Command="{Binding PreviousHitCommand}" />
+                    </ui:TextBox.InputBindings>
+                </ui:TextBox>
+                <TextBlock VerticalAlignment="Center"
+                           Margin="{DynamicResource ThicknessHorizontalMd}"
+                           Style="{StaticResource Dim3TextStyle}"
+                           Text="{Binding HitText}" />
+                <ui:Button Style="{StaticResource IbSmStyle}"
+                           Icon="{ui:SymbolIcon ChevronUp24}"
+                           Command="{Binding PreviousHitCommand}"
+                           IsEnabled="{Binding HasHits}"
+                           ToolTip="{palette:ShortcutTip Previous match, PreviousMatch}"
+                           AutomationProperties.Name="Previous match" />
+                <ui:Button Style="{StaticResource IbSmStyle}"
+                           Icon="{ui:SymbolIcon ChevronDown24}"
+                           Command="{Binding NextHitCommand}"
+                           IsEnabled="{Binding HasHits}"
+                           ToolTip="{palette:ShortcutTip Next match, NextMatch}"
+                           AutomationProperties.Name="Next match" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- One ref pill; right-click opens the ref menu of that pill. -->
+        <DataTemplate DataType="{x:Type local:HistoryRefPill}">
+            <Border Style="{StaticResource HistoryPillBorderStyle}"
+                    ToolTip="{Binding Tooltip}"
+                    ContextMenuOpening="OnPillContextMenuOpening">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon x:Name="Glyph"
+                                   Visibility="Collapsed"
+                                   FontSize="{DynamicResource HistoryPillIconSize}"
+                                   Margin="{DynamicResource ThicknessRightSm}"
+                                   Foreground="{Binding Foreground, ElementName=Label}" />
+                    <TextBlock x:Name="Label" Text="{Binding Text}" Style="{StaticResource HistoryPillTextStyle}" />
+                    <ui:SymbolIcon Symbol="Cloud24"
+                                   FontSize="{DynamicResource HistoryPillIconSize}"
+                                   Margin="{DynamicResource ThicknessLeftSm}"
+                                   Foreground="{Binding Foreground, ElementName=Label}"
+                                   Visibility="{Binding HasSyncedRemote, Converter={StaticResource BooleanToVisibility}}" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="CurrentBranch">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="Checkmark24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Tag">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="Tag24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="RemoteBranch">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="Cloud24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="DetachedHead">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="Checkmark24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="OtherWorktree">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="TabDesktopMultiple24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="BisectGood">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="Checkmark24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="BisectBad">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="Dismiss24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="BisectFirstBad">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="Dismiss24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="BisectTesting">
+                    <Setter TargetName="Glyph" Property="Symbol" Value="BranchCompare24" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- The row of the list: graph cell, message with pills, author, date, short id. -->
+        <DataTemplate DataType="{x:Type local:HistoryRowViewModel}">
+            <Grid Height="{DynamicResource RowHeight}" Margin="{DynamicResource ThicknessRightMd}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="HistoryGraph" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="{DynamicResource HistoryAuthorColumnWidth}" />
+                    <ColumnDefinition Width="{DynamicResource HistoryDateColumnWidth}" />
+                    <ColumnDefinition Width="{DynamicResource HistoryShaColumnWidth}" />
+                </Grid.ColumnDefinitions>
+                <local:HistoryGraphCell Layout="{Binding Layout}"
+                                        CommitIndex="{Binding CommitIndex}"
+                                        IsHead="{Binding IsHead}"
+                                        IsUncommitted="{Binding IsUncommitted}"
+                                        LaneCount="{Binding DataContext.GraphLaneCount, RelativeSource={RelativeSource AncestorType={x:Type local:HistoryPage}}}" />
+                <Grid Grid.Column="1" Margin="{DynamicResource ThicknessLeftMd}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding VisiblePills}" Focusable="False" IsTabStop="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <Border Style="{StaticResource HistoryBadgeBorderStyle}"
+                                ToolTip="{Binding OverflowTooltip}"
+                                Visibility="{Binding OverflowText, Converter={StaticResource NullToVisibility}}">
+                            <TextBlock Text="{Binding OverflowText}"
+                                       Style="{StaticResource HistoryBadgeTextStyle}"
+                                       Foreground="{DynamicResource T2Brush}" />
+                        </Border>
+                    </StackPanel>
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon x:Name="UncommittedGlyph"
+                                       Symbol="Edit24"
+                                       Visibility="Collapsed"
+                                       FontSize="{DynamicResource IconSizeSmall}"
+                                       Margin="{DynamicResource ThicknessRightSm}"
+                                       Foreground="{DynamicResource T2Brush}" />
+                        <TextBlock Grid.Column="1" x:Name="Subject" Text="{Binding Subject}" ToolTip="{Binding Subject}" Style="{StaticResource HistoryRowTextStyle}" />
+                    </Grid>
+                </Grid>
+                <Grid Grid.Column="2" Margin="{DynamicResource ThicknessHorizontalMd}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ContentControl x:Name="AuthorAvatar"
+                                    Content="{Binding AuthorName}"
+                                    ContentTemplate="{StaticResource AvatarTemplate}"
+                                    Margin="{DynamicResource HistoryMetaGap}"
+                                    Focusable="False"
+                                    IsTabStop="False" />
+                    <TextBlock Grid.Column="1" Text="{Binding AuthorName}" ToolTip="{Binding AuthorName}" Style="{StaticResource HistoryRowTextStyle}" />
+                </Grid>
+                <TextBlock Grid.Column="3" Text="{Binding DateText}" ToolTip="{Binding DateTooltip}" Style="{StaticResource HistoryRowSecondaryTextStyle}" Margin="{DynamicResource ThicknessHorizontalMd}" />
+                <TextBlock Grid.Column="4" Text="{Binding ShortSha}" Style="{StaticResource HistoryRowSecondaryTextStyle}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="{DynamicResource FontSizeCode}" Margin="{DynamicResource ThicknessHorizontalMd}" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsUncommitted}" Value="True">
+                    <Setter TargetName="UncommittedGlyph" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="AuthorAvatar" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Subject" Property="FontStyle" Value="Italic" />
+                    <Setter TargetName="Subject" Property="Foreground" Value="{DynamicResource T2Brush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- A list row: the row view model says whether it is picked, compared, in the bisect range or faded. -->
+        <Style x:Key="HistoryRowItemStyle" TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Padding" Value="{DynamicResource ThicknessNone}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <Border x:Name="Root" Background="{DynamicResource TransparentHitTestBrush}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding BisectState}" Value="InRange">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource WarnSoftBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding BisectState}" Value="OutOfRange">
+                                <Setter TargetName="Root" Property="Opacity" Value="{DynamicResource HistoryFadedOpacity}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsCompared}" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource SelBrush}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <EventSetter Event="ContextMenuOpening" Handler="OnRowContextMenuOpening" />
+        </Style>
+
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid x:Name="Root" SizeChanged="OnRootSizeChanged">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="{DynamicResource DetailsPaneMinHeight}" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="DetailsRow" Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource PageHeaderStyle}">
+            <DockPanel LastChildFill="False">
+                <Border DockPanel.Dock="Left" Style="{StaticResource SegContainerStyle}" Margin="{DynamicResource ThicknessRightMd}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton GroupName="HistoryView"
+                                     Style="{StaticResource SegRadioStyle}"
+                                     IsChecked="{Binding IsGlobalViewChosen, Mode=OneWay}"
+                                     Command="{Binding SetViewCommand}"
+                                     CommandParameter="{x:Static local:HistoryViewKind.Global}"
+                                     ToolTip="The whole repository graph: every commit, branch, tag and stash">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Branch24" FontSize="{DynamicResource IconSizeSmall}" Margin="{DynamicResource ThicknessRightSm}" />
+                                <TextBlock Text="Global" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="HistoryView"
+                                     Style="{StaticResource SegRadioStyle}"
+                                     IsChecked="{Binding IsGraphViewChosen, Mode=OneWay}"
+                                     Command="{Binding SetViewCommand}"
+                                     CommandParameter="{x:Static local:HistoryViewKind.Graph}"
+                                     ToolTip="Commit list with graph lanes">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="TextBulletListLtr24" FontSize="{DynamicResource IconSizeSmall}" Margin="{DynamicResource ThicknessRightSm}" />
+                                <TextBlock Text="Graph" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+                <ContentControl DockPanel.Dock="Left"
+                                VerticalAlignment="Center"
+                                Margin="{DynamicResource ThicknessRightMd}"
+                                Content="{Binding GlobalContent}"
+                                ContentTemplate="{StaticResource HistoryGlobalHeaderTemplate}"
+                                Visibility="{Binding IsGraphShown, Converter={StaticResource InverseBooleanToVisibility}}" />
+                <ui:TextBox x:Name="SearchBox"
+                            DockPanel.Dock="Left"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}"
+                            Width="{DynamicResource HistorySearchBoxWidth}"
+                            Margin="{DynamicResource ThicknessRightSm}"
+                            PlaceholderText="Search message, author or SHA"
+                            ToolTip="Search the messages, or type author:name, path:file or a commit id"
+                            ClearButtonEnabled="True"
+                            Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                    <ui:TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding SearchNowCommand}" />
+                    </ui:TextBox.InputBindings>
+                </ui:TextBox>
+                <Border DockPanel.Dock="Left"
+                        Style="{StaticResource SegContainerStyle}"
+                        Margin="{DynamicResource ThicknessRightMd}"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}">
+                    <ToggleButton Style="{StaticResource SegStyle}"
+                                  Content="-S"
+                                  IsChecked="{Binding UsePickaxe}"
+                                  ToolTip="Find commits that add or remove this exact text (git log -S)" />
+                </Border>
+                <Border DockPanel.Dock="Left"
+                        Style="{StaticResource SegContainerStyle}"
+                        Margin="{DynamicResource ThicknessRightMd}"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton GroupName="HistoryScope"
+                                     Style="{StaticResource SegRadioStyle}"
+                                     IsChecked="{Binding IsBranchScopeChosen, Mode=OneWay}"
+                                     IsEnabled="{Binding IsScopeEditable}"
+                                     Command="{Binding SetScopeCommand}"
+                                     CommandParameter="{x:Static local:HistoryScopeKind.CurrentBranch}"
+                                     Content="{Binding CurrentBranchLabel}"
+                                     ToolTip="Commits reachable from what this worktree has checked out" />
+                        <RadioButton GroupName="HistoryScope"
+                                     Style="{StaticResource SegRadioStyle}"
+                                     IsChecked="{Binding IsAllRefsScopeChosen, Mode=OneWay}"
+                                     IsEnabled="{Binding IsScopeEditable}"
+                                     Command="{Binding SetScopeCommand}"
+                                     CommandParameter="{x:Static local:HistoryScopeKind.AllRefs}"
+                                     Content="All refs"
+                                     ToolTip="Every branch, remote branch, tag and worktree HEAD" />
+                    </StackPanel>
+                </Border>
+                <ComboBox DockPanel.Dock="Left"
+                          Style="{StaticResource ComboBoxSmallStyle}"
+                          VerticalAlignment="Center"
+                          Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}"
+                          Width="{DynamicResource HistoryAuthorBoxWidth}"
+                          Height="{DynamicResource HistoryAuthorBoxHeight}"
+                          Margin="{DynamicResource ThicknessRightMd}"
+                          ItemsSource="{Binding Authors}"
+                          SelectedItem="{Binding SelectedAuthor}"
+                          ToolTip="Show only commits by this author" />
+                <ui:Button DockPanel.Dock="Left"
+                           Style="{StaticResource IbStyle}"
+                           VerticalAlignment="Center"
+                           Icon="{ui:SymbolIcon ArrowSync24}"
+                           Command="{Binding RefreshCommand}"
+                           ToolTip="Refresh"
+                           Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}" />
+                <TextBlock x:Name="CountText"
+                           DockPanel.Dock="Right"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource Dim3TextStyle}"
+                           Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}">
+                    <Run Text="{Binding StatusText, Mode=OneWay}" /><Run Text="{Binding StatusHint, Mode=OneWay}" />
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Grid.IsSharedSizeScope="True">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0"
+                    Style="{StaticResource TableHeaderStyle}"
+                    Padding="{DynamicResource ThicknessNone}"
+                    Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}">
+                <Grid Margin="{DynamicResource ThicknessRightMd}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="HistoryGraph" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{DynamicResource HistoryAuthorColumnWidth}" />
+                        <ColumnDefinition Width="{DynamicResource HistoryDateColumnWidth}" />
+                        <ColumnDefinition Width="{DynamicResource HistoryShaColumnWidth}" />
+                        <ColumnDefinition Width="{DynamicResource HistoryScrollGutterWidth}" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Graph" Style="{StaticResource TableHeaderTextStyle}" Margin="{DynamicResource ThicknessLeftMd}" />
+                    <TextBlock Grid.Column="1" Text="Message" Style="{StaticResource TableHeaderTextStyle}" Margin="{DynamicResource ThicknessLeftMd}" />
+                    <TextBlock Grid.Column="2" Text="Author" Style="{StaticResource TableHeaderTextStyle}" Margin="{DynamicResource ThicknessHorizontalMd}" />
+                    <TextBlock Grid.Column="3" Text="Date" Style="{StaticResource TableHeaderTextStyle}" Margin="{DynamicResource ThicknessHorizontalMd}" />
+                    <TextBlock Grid.Column="4" Text="SHA" Style="{StaticResource TableHeaderTextStyle}" Margin="{DynamicResource ThicknessHorizontalMd}" />
+                </Grid>
+            </Border>
+            <ListBox x:Name="RowsList"
+                     Grid.Row="1"
+                     ItemsSource="{Binding Rows}"
+                     ItemContainerStyle="{StaticResource HistoryRowItemStyle}"
+                     SelectionMode="Single"
+                     AutomationProperties.Name="Commits"
+                     BorderThickness="{DynamicResource ThicknessNone}"
+                     Background="{DynamicResource TransparentHitTestBrush}"
+                     Padding="{DynamicResource ThicknessNone}"
+                     ScrollViewer.CanContentScroll="True"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     VirtualizingPanel.ScrollUnit="Pixel"
+                     Visibility="{Binding IsGraphShown, Converter={StaticResource BooleanToVisibility}}"
+                     SelectionChanged="OnRowSelectionChanged"
+                     ScrollViewer.ScrollChanged="OnRowsScrolled"
+                     PreviewMouseLeftButtonDown="OnRowsPreviewLeftDown"
+                     PreviewMouseRightButtonDown="OnRowsPreviewRightDown"
+                     MouseDoubleClick="OnRowsDoubleClick" />
+            <ContentControl Grid.Row="1"
+                            Content="{Binding GlobalContent}"
+                            Visibility="{Binding IsGraphShown, Converter={StaticResource InverseBooleanToVisibility}}" />
+            <ProgressBar Grid.Row="0"
+                         VerticalAlignment="Bottom"
+                         IsIndeterminate="True"
+                         Height="{DynamicResource StatusProgressHeight}"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibility}}" />
+            <StackPanel Grid.Row="1"
+                        Style="{StaticResource EmptyStatePanelStyle}"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock Style="{StaticResource EmptyStateTitleStyle}" Text="{Binding EmptyText}" />
+            </StackPanel>
+            <TextBlock Grid.Row="1"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource DangerBrush}"
+                       TextWrapping="Wrap"
+                       MaxWidth="{DynamicResource ContentMaxWidth}"
+                       Text="{Binding LoadError}"
+                       Visibility="{Binding LoadError, Converter={StaticResource NullToVisibility}}" />
+        </Grid>
+
+        <GridSplitter x:Name="DetailsSplitter"
+                      Grid.Row="2"
+                      HorizontalAlignment="Stretch"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"
+                      Height="{DynamicResource PaneSplitterWidth}"
+                      Style="{StaticResource PaneSplitterStyle}"
+                      DragCompleted="OnDetailsSplitterDragCompleted"
+                      Visibility="{Binding IsDetailsOpen, Converter={StaticResource BooleanToVisibility}}" />
+
+        <ContentControl Grid.Row="3"
+                        x:Name="DetailsHost"
+                        Content="{Binding Details}"
+                        Visibility="{Binding IsDetailsOpen, Converter={StaticResource BooleanToVisibility}}" />
+    </Grid>
+</UserControl>

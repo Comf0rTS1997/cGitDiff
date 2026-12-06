@@ -1,0 +1,27 @@
+<UserControl x:Class="cGitDiff.Shell.ShellRepositoryDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel Width="{StaticResource RepositoryDialogFieldWidth}">
+        <StackPanel Visibility="{Binding ShowUrl, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="Repository URL" Style="{StaticResource FieldLabelStyle}" Margin="{DynamicResource ThicknessBottomSm}" />
+            <ui:TextBox x:Name="UrlInput"
+                        FontFamily="{DynamicResource CodeFontFamily}"
+                        Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}"
+                        PlaceholderText="https://host/team/project.git"
+                        Margin="{DynamicResource ThicknessBottomMd}" />
+        </StackPanel>
+        <TextBlock Text="{Binding FolderLabel}" Style="{StaticResource FieldLabelStyle}" Margin="{DynamicResource ThicknessBottomSm}" />
+        <DockPanel>
+            <ui:Button DockPanel.Dock="Right"
+                       Content="Browse…"
+                       Command="{Binding BrowseCommand}"
+                       Margin="{DynamicResource ThicknessLeftMd}" />
+            <ui:TextBox x:Name="FolderInput" FontFamily="{DynamicResource CodeFontFamily}" Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
+        <TextBlock Text="{Binding Hint}"
+                   TextWrapping="Wrap"
+                   Margin="{DynamicResource ThicknessTopMd}"
+                   Style="{StaticResource Dim3TextStyle}" />
+    </StackPanel>
+</UserControl>

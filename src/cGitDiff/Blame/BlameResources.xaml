@@ -1,0 +1,112 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:local="clr-namespace:cGitDiff.Blame"
+                    xmlns:history="clr-namespace:cGitDiff.History">
+
+    <!-- The pages of this feature; the file history page lives in the History folder but is registered here. -->
+    <DataTemplate DataType="{x:Type local:BlamePageViewModel}">
+        <local:BlamePage />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type history:HistoryFilePageViewModel}">
+        <history:HistoryFilePage />
+    </DataTemplate>
+
+    <!-- Sizes of the blame and file history pages. -->
+    <GridLength x:Key="BlameListPaneWidth">340</GridLength>
+    <sys:Double x:Key="BlameBoxHeight">30</sys:Double>
+    <sys:Double x:Key="BlamePathBoxMinWidth">120</sys:Double>
+    <sys:Double x:Key="BlamePathBoxMaxWidth">420</sys:Double>
+    <sys:Double x:Key="BlameRevisionBoxWidth">200</sys:Double>
+    <sys:Double x:Key="BlameCardWidth">380</sys:Double>
+    <sys:Double x:Key="BlameCardBodyMaxHeight">120</sys:Double>
+    <sys:Double x:Key="BlameCardShadowOffset">-30</sys:Double>
+    <sys:Double x:Key="BlameLegendSwatchSize">10</sys:Double>
+    <Thickness x:Key="HistoryFileRowMargin">0,6,0,6</Thickness>
+    <Thickness x:Key="BlameCardPadding">16,14,16,14</Thickness>
+    <Thickness x:Key="BlameCardMessageMargin">0,8,0,2</Thickness>
+    <Thickness x:Key="BlameCardButtonsMargin">0,10,0,0</Thickness>
+    <Thickness x:Key="BlameCardButtonMargin">0,0,6,6</Thickness>
+    <Thickness x:Key="BlamePillPadding">7,0,7,0</Thickness>
+
+    <!-- The gutter and its line numbers: the commit column is 290 wide, the numbers at least 44 with 10 on each side. -->
+    <sys:Double x:Key="BlameGutterWidth">290</sys:Double>
+    <sys:Double x:Key="BlameGutterPadding">8</sys:Double>
+    <sys:Double x:Key="BlameAgeBarWidth">4</sys:Double>
+    <sys:Double x:Key="BlameLineNumberFontSize">11.5</sys:Double>
+    <sys:Double x:Key="BlameLineNumberMinWidth">44</sys:Double>
+    <sys:Double x:Key="BlameLineNumberPadding">10</sys:Double>
+
+    <!-- The 30 px select of the header. -->
+    <Style x:Key="BlameBoxStyle" TargetType="{x:Type ComboBox}" BasedOn="{themes:ThemeSharedStyle ComboBoxSmallStyle}">
+        <Setter Property="Height" Value="{StaticResource BlameBoxHeight}" />
+    </Style>
+
+    <!-- The legend: 11 px dim text and 10 px swatches that are the accent at the age opacities. -->
+    <Style x:Key="BlameLegendTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource T3Brush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="BlameLegendSwatchStyle" TargetType="{x:Type Border}">
+        <Setter Property="Width" Value="{StaticResource BlameLegendSwatchSize}" />
+        <Setter Property="Height" Value="{StaticResource BlameLegendSwatchSize}" />
+        <Setter Property="Margin" Value="{DynamicResource ThicknessLeftSm}" />
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusIndicator}" />
+    </Style>
+
+    <Style x:Key="BlameOptionStyle" TargetType="{x:Type CheckBox}" BasedOn="{themes:ThemeWpfUiStyle CheckBox/CheckBox, {x:Type CheckBox}}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Margin" Value="{DynamicResource ThicknessLeftMd}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- The revision pill: .pill.remote, and .pill.head when the page is at HEAD; a click opens the revision picker. -->
+    <Style x:Key="BlameRevisionPillStyle" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="{DynamicResource PillHeight}" />
+        <Setter Property="Padding" Value="{StaticResource BlamePillPadding}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+        <Setter Property="FontWeight" Value="{DynamicResource FontWeightStrong}" />
+        <Setter Property="Background" Value="{DynamicResource SelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Pill"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource RadiusPill}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Style="{DynamicResource PathIconSmStyle}"
+                                  Data="{DynamicResource IconCommitGeometry}"
+                                  Margin="{DynamicResource ThicknessRightSm}" />
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsAtHead}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The hover card: the sha and date line is 11 px mono. -->
+    <Style x:Key="BlameCardMetaStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource T3Brush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+        <Setter Property="Margin" Value="{DynamicResource ThicknessTopSm}" />
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,145 @@
+<UserControl x:Class="cGitDiff.RepoSettings.RepoSettingsLfsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid Margin="{DynamicResource RepoSettingsPagePadding}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Git LFS" Style="{StaticResource RepoSettingsTitleStyle}" />
+        <TextBlock Grid.Row="1"
+                   Text="{Binding Error}"
+                   Style="{StaticResource FieldErrorTextStyle}"
+                   Margin="{DynamicResource ThicknessVerticalSm}"
+                   Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibility}}" />
+        <TextBlock Grid.Row="1"
+                   Text="{Binding Problem}"
+                   Style="{StaticResource FieldErrorTextStyle}"
+                   Margin="{DynamicResource ThicknessVerticalSm}"
+                   Visibility="{Binding IsAvailable, Converter={StaticResource InverseBooleanToVisibility}}" />
+        <TextBlock Grid.Row="2"
+                   Text="{Binding IntroText}"
+                   Style="{StaticResource RepoSettingsIntroStyle}"
+                   Visibility="{Binding IsAvailable, Converter={StaticResource BooleanToVisibility}}" />
+
+        <StackPanel Grid.Row="3" Visibility="{Binding IsAvailable, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Style="{StaticResource RepoSettingsHeadingStyle}">Tracked patterns <Run FontFamily="{DynamicResource MonoFontFamily}" FontWeight="Normal" Foreground="{DynamicResource T3Brush}" Text=".gitattributes" /></TextBlock>
+            <TextBlock Text="Nothing is tracked yet."
+                       FontSize="{DynamicResource FontSizeRow}"
+                       Style="{StaticResource Dim3TextStyle}"
+                       Visibility="{Binding HasNoPatterns, Converter={StaticResource BooleanToVisibility}}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          MaxHeight="{DynamicResource RepoSettingsPatternsMaxHeight}">
+                <ItemsControl ItemsSource="{Binding Patterns}" AutomationProperties.Name="Tracked patterns">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource RepoSettingsRowBorderStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Pattern}"
+                                               VerticalAlignment="Center"
+                                               FontFamily="{DynamicResource MonoFontFamily}"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Source}" />
+                                    <ui:Button Grid.Column="1"
+                                               Content="Untrack"
+                                               Style="{StaticResource BtnSmallSubtleStyle}"
+                                               Command="{Binding DataContext.UntrackCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               CommandParameter="{Binding}"
+                                               ToolTip="{Binding DataContext.DisabledReason, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               ToolTipService.ShowOnDisabled="True" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
+
+        <ui:Button Grid.Row="4"
+                   Content="Track pattern…"
+                   Icon="{ui:SymbolIcon Add24}"
+                   Style="{StaticResource BtnSmallAccentStyle}"
+                   HorizontalAlignment="Left"
+                   Margin="{DynamicResource RepoSettingsActionsMargin}"
+                   Command="{Binding TrackPatternCommand}"
+                   ToolTip="{Binding DisabledReason}"
+                   ToolTipService.ShowOnDisabled="True"
+                   Visibility="{Binding IsAvailable, Converter={StaticResource BooleanToVisibility}}" />
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Visibility="{Binding IsAvailable, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="Locks" Style="{StaticResource RepoSettingsHeadingStyle}" />
+            <ui:Button Icon="{ui:SymbolIcon ArrowSync24}"
+                       Style="{StaticResource IbSmStyle}"
+                       VerticalAlignment="Bottom"
+                       Margin="{DynamicResource ThicknessLeftMd}"
+                       ToolTip="Ask the lock server again"
+                       Command="{Binding RefreshLocksCommand}"
+                       AutomationProperties.Name="Refresh locks" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="6"
+                   Text="{Binding LocksError, StringFormat='The lock server could not be asked: {0}'}"
+                   Style="{StaticResource FieldErrorTextStyle}"
+                   Margin="{DynamicResource ThicknessVerticalSm}"
+                   Visibility="{Binding HasLocksError, Converter={StaticResource BooleanToVisibility}}" />
+
+        <Grid Grid.Row="7" Visibility="{Binding IsAvailable, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="No files are locked."
+                       VerticalAlignment="Top"
+                       FontSize="{DynamicResource FontSizeRow}"
+                       Style="{StaticResource Dim3TextStyle}"
+                       Visibility="{Binding HasNoLocks, Converter={StaticResource BooleanToVisibility}}" />
+            <ItemsControl ItemsSource="{Binding Locks}"
+                          Style="{StaticResource RepoSettingsVirtualListStyle}"
+                          AutomationProperties.Name="Locks">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource RepoSettingsRowBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{DynamicResource RepoSettingsLockIconWidth}" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Grid.Column="0"
+                                               Symbol="LockClosed24"
+                                               FontSize="{DynamicResource IconSizeSmall}"
+                                               Foreground="{DynamicResource T1Brush}"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Path}"
+                                               FontFamily="{DynamicResource MonoFontFamily}"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Path}" />
+                                    <TextBlock Text="{Binding DetailText}" Style="{StaticResource Dim3TextStyle}" />
+                                </StackPanel>
+                                <ui:Button Grid.Column="2"
+                                           Content="{Binding ActionText}"
+                                           Style="{StaticResource RepoSettingsLockActionStyle}"
+                                           Command="{Binding ActionCommand}"
+                                           CommandParameter="{Binding}"
+                                           ToolTip="{Binding DataContext.DisabledReason, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                           ToolTipService.ShowOnDisabled="True" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,270 @@
+<UserControl x:Class="cGitDiff.History.HistoryDetailsPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:cGitDiff.History">
+    <UserControl.Resources>
+
+        <!-- One file of the tree: indented under its folder row, a status badge and the name; the full path is in the tooltip. -->
+        <DataTemplate DataType="{x:Type local:HistoryFileRow}">
+            <Grid ToolTip="{Binding Tooltip}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="{DynamicResource FileTreeIndentWidth}" />
+                <Border Grid.Column="1"
+                        Style="{StaticResource StatusBadgeStyle}"
+                        Tag="{Binding StatusLetter}"
+                        Margin="{DynamicResource ThicknessRightMd}">
+                    <TextBlock Text="{Binding StatusLetter}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Grid.Column="2"
+                           Text="{Binding Name}"
+                           VerticalAlignment="Center"
+                           FontSize="{DynamicResource FontSizeBody}"
+                           TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- A parent id in the meta line; clicking it shows that commit. -->
+        <DataTemplate DataType="{x:Type local:HistoryParentLink}">
+            <Button Style="{StaticResource HistoryLinkButtonStyle}"
+                    Content="{Binding ShortSha}"
+                    Foreground="{DynamicResource AccentTextBrush}"
+                    Command="{Binding DataContext.ShowParentCommand, RelativeSource={RelativeSource AncestorType={x:Type local:HistoryDetailsPane}}}"
+                    CommandParameter="{Binding}"
+                    ToolTip="Show this parent" />
+        </DataTemplate>
+
+    </UserControl.Resources>
+
+    <Border BorderBrush="{DynamicResource DividerBrush}"
+            BorderThickness="{DynamicResource StrokeTop}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- The title band: what is shown, then pop out and close at the right. -->
+            <Border x:Name="TitleBand"
+                    Grid.Row="0"
+                    Height="{DynamicResource HistoryDetailsTitleHeight}"
+                    Padding="{DynamicResource HistoryDetailsTitlePadding}"
+                    Background="{DynamicResource HoverBrush}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="{DynamicResource StrokeBottom}"
+                    Visibility="{Binding HasTitleBand, Converter={StaticResource BooleanToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}"
+                               ToolTip="{Binding Title}"
+                               Margin="{DynamicResource ThicknessRightMd}"
+                               FontFamily="{DynamicResource DisplayFontFamily}"
+                               FontSize="{DynamicResource FontSizeBody}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <ui:Button Grid.Column="1"
+                               Style="{StaticResource IbSmStyle}"
+                               Icon="{ui:SymbolIcon FullScreenMaximize24}"
+                               Command="{Binding OpenInWindowCommand}"
+                               ToolTip="Open in a new window"
+                               AutomationProperties.Name="Open in a new window"
+                               Visibility="{Binding CanOpenInWindow, Converter={StaticResource BooleanToVisibility}}" />
+                    <ui:Button x:Name="CloseButton"
+                               Grid.Column="2"
+                               Style="{StaticResource IbSmStyle}"
+                               Icon="{ui:SymbolIcon Dismiss24}"
+                               Command="{Binding CloseCommand}"
+                               ToolTip="Close the details; selecting a commit opens them again"
+                               AutomationProperties.Name="Close the details"
+                               Visibility="{Binding CanClose, Converter={StaticResource BooleanToVisibility}}" />
+                </Grid>
+            </Border>
+
+            <!-- The head: for one commit its meta line, actions and message body; for two commits the count and what to do with them. -->
+            <Border Grid.Row="1"
+                    Padding="{DynamicResource HistoryDetailsHeadPadding}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="{DynamicResource StrokeBottom}">
+                <StackPanel>
+                    <DockPanel x:Name="CommitHead" Visibility="{Binding IsComparison, Converter={StaticResource InverseBooleanToVisibility}}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <ui:Button Style="{StaticResource BtnSmallStyle}"
+                                       Margin="{DynamicResource ThicknessRightSm}"
+                                       Command="{Binding CheckoutCommand}"
+                                       IsEnabled="{Binding Gate.IsNormal}"
+                                       ToolTip="{Binding Gate.DisabledReason}"
+                                       ToolTipService.ShowOnDisabled="True"
+                                       AutomationProperties.Name="Checkout">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource PathIconSmStyle}" Data="{DynamicResource IconCommitGeometry}" Margin="{DynamicResource HistoryMetaGap}" />
+                                    <TextBlock Text="Checkout" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ui:Button>
+                            <ui:Button Style="{StaticResource BtnSmallStyle}"
+                                       Margin="{DynamicResource ThicknessRightSm}"
+                                       Command="{Binding CherryPickCommand}"
+                                       IsEnabled="{Binding Gate.IsNormal}"
+                                       ToolTip="{Binding Gate.DisabledReason}"
+                                       ToolTipService.ShowOnDisabled="True"
+                                       AutomationProperties.Name="Cherry-pick">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource PathIconSmStyle}" Data="{DynamicResource IconPickGeometry}" Margin="{DynamicResource HistoryMetaGap}" />
+                                    <TextBlock Text="Cherry-pick" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ui:Button>
+                            <ui:Button Style="{StaticResource BtnSmallStyle}"
+                                       Content="Revert"
+                                       Icon="{ui:SymbolIcon ArrowUndo24}"
+                                       Margin="{DynamicResource ThicknessRightSm}"
+                                       Command="{Binding RevertCommand}"
+                                       IsEnabled="{Binding Gate.IsNormal}"
+                                       ToolTip="{Binding Gate.DisabledReason}"
+                                       ToolTipService.ShowOnDisabled="True">
+                                <ui:Button.Resources>
+                                    <sys:Double x:Key="ButtonIconSize">12</sys:Double>
+                                </ui:Button.Resources>
+                            </ui:Button>
+                            <ui:Button x:Name="MoreButton"
+                                       Style="{StaticResource IbSmStyle}"
+                                       Icon="{ui:SymbolIcon MoreHorizontal24}"
+                                       Click="OnMoreClick"
+                                       ToolTip="More commit actions"
+                                       AutomationProperties.Name="More commit actions" />
+                        </StackPanel>
+                        <WrapPanel VerticalAlignment="Center">
+                            <ContentControl Content="{Binding AuthorName}"
+                                            ContentTemplate="{StaticResource AvatarTemplate}"
+                                            Margin="{DynamicResource HistoryMetaGap}"
+                                            VerticalAlignment="Center"
+                                            Focusable="False"
+                                            IsTabStop="False" />
+                            <TextBlock Text="{Binding AuthorText}" Style="{StaticResource HistoryMetaTextStyle}" />
+                            <TextBlock Style="{StaticResource HistoryMetaSeparatorStyle}" />
+                            <TextBlock Text="{Binding DateText}" Style="{StaticResource HistoryMetaTextStyle}" />
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding SignatureBadge, Converter={StaticResource NullToVisibility}}">
+                                <TextBlock Style="{StaticResource HistoryMetaSeparatorStyle}" />
+                                <ui:SymbolIcon Symbol="LockClosed24"
+                                               FontSize="{DynamicResource IconSizeSmall}"
+                                               Margin="{DynamicResource ThicknessRightSm}"
+                                               Foreground="{DynamicResource OkBrush}" />
+                                <TextBlock Text="{Binding SignatureBadge}"
+                                           Style="{StaticResource HistoryMetaTextStyle}"
+                                           Foreground="{DynamicResource OkBrush}" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource HistoryMetaSeparatorStyle}" />
+                            <Button Style="{StaticResource HistoryLinkButtonStyle}"
+                                    Command="{Binding CopyShaCommand}"
+                                    ToolTip="Copy the full commit id">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding ShortSha}" Margin="{DynamicResource ThicknessRightSm}" />
+                                    <ui:SymbolIcon Symbol="Copy24" FontSize="{DynamicResource IconSizeSmall}" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding HasParents, Converter={StaticResource BooleanToVisibility}}">
+                                <TextBlock Style="{StaticResource HistoryMetaSeparatorStyle}" />
+                                <TextBlock Text="{Binding ParentsLabel}" Style="{StaticResource HistoryMetaTextStyle}" />
+                                <ItemsControl ItemsSource="{Binding Parents}" Focusable="False" IsTabStop="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsRootCommit, Converter={StaticResource BooleanToVisibility}}">
+                                <TextBlock Style="{StaticResource HistoryMetaSeparatorStyle}" />
+                                <TextBlock Text="root commit" Style="{StaticResource HistoryMetaTextStyle}" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </DockPanel>
+
+                    <DockPanel x:Name="ComparisonHead" Visibility="{Binding IsComparison, Converter={StaticResource BooleanToVisibility}}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <ui:Button x:Name="OpenInCompareButton"
+                                       Style="{StaticResource BtnSmallStyle}"
+                                       Content="Open in Compare"
+                                       Icon="{ui:SymbolIcon ArrowSwap24}"
+                                       Margin="{DynamicResource ThicknessRightSm}"
+                                       Command="{Binding OpenInCompareCommand}"
+                                       ToolTip="Open the two commits in a Compare window" />
+                            <ui:Button x:Name="ClearComparisonButton"
+                                       Style="{StaticResource BtnSmallSubtleStyle}"
+                                       Content="Clear"
+                                       Command="{Binding ClearComparisonCommand}"
+                                       ToolTip="Go back to the one commit"
+                                       Visibility="{Binding CanClearComparison, Converter={StaticResource BooleanToVisibility}}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding FilesHeader}" Style="{StaticResource HistoryMetaTextStyle}" />
+                    </DockPanel>
+
+                    <ScrollViewer MaxHeight="{DynamicResource HistoryBodyMaxHeight}"
+                                  Margin="{DynamicResource HistoryBodyMargin}"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding HasBody, Converter={StaticResource BooleanToVisibility}}">
+                        <TextBlock Text="{Binding Body}"
+                                   TextWrapping="Wrap"
+                                   FontSize="{DynamicResource HistoryRowFontSize}"
+                                   Foreground="{DynamicResource T2Brush}" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{DynamicResource HistoryFilesDefaultWidth}" MinWidth="{DynamicResource HistoryFilesMinWidth}" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MinWidth="{DynamicResource DiffPaneMinWidth}" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="{DynamicResource StrokeRight}">
+                    <Grid>
+                        <!-- Standard, not Recycling: a recycled container keeps the style the selector gave its previous row. -->
+                        <ListBox x:Name="FilesList"
+                                 ItemsSource="{Binding FileTree.Rows}"
+                                 SelectedItem="{Binding SelectedRow}"
+                                 ItemContainerStyleSelector="{StaticResource FileTreeItemStyleSelector}"
+                                 PreviewMouseRightButtonDown="OnFileRightClick"
+                                 ContextMenuOpening="OnFileContextMenuOpening"
+                                 BorderThickness="{DynamicResource ThicknessNone}"
+                                 Background="{DynamicResource TransparentHitTestBrush}"
+                                 ScrollViewer.CanContentScroll="True"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Standard" />
+                        <TextBlock Margin="{DynamicResource HistoryHeaderPadding}"
+                                   VerticalAlignment="Top"
+                                   Text="{Binding EmptyFilesText}"
+                                   Style="{StaticResource Dim3TextStyle}"
+                                   Visibility="{Binding HasFiles, Converter={StaticResource InverseBooleanToVisibility}}" />
+                    </Grid>
+                </Border>
+                <GridSplitter Grid.Column="1"
+                              Style="{StaticResource PaneSplitterStyle}"
+                              Width="{DynamicResource PaneSplitterWidth}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Stretch" />
+                <Grid Grid.Column="2">
+                    <ContentControl Content="{Binding Diff}" />
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource DangerBrush}"
+                               TextWrapping="Wrap"
+                               Text="{Binding Error}"
+                               Visibility="{Binding Error, Converter={StaticResource NullToVisibility}}" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

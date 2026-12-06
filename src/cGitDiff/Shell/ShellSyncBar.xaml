@@ -1,0 +1,106 @@
+<UserControl x:Class="cGitDiff.Shell.ShellSyncBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <ui:Button Appearance="Transparent"
+                   Icon="{ui:SymbolIcon ArrowSync24}"
+                   Command="{Binding FetchCommand}"
+                   ToolTip="{Binding FetchButtonToolTip}"
+                   ToolTipService.ShowOnDisabled="True"
+                   AutomationProperties.Name="Fetch"
+                   Width="{DynamicResource ToolbarButtonSize}"
+                   Height="{DynamicResource ToolbarButtonSize}"
+                   Padding="{DynamicResource ToolbarButtonPadding}"
+                   Margin="{DynamicResource ToolbarButtonMargin}" />
+
+        <Grid Margin="{DynamicResource ToolbarButtonMargin}">
+            <ui:Button Appearance="Transparent"
+                       Icon="{ui:SymbolIcon ArrowDownload24}"
+                       Command="{Binding PullCommand}"
+                       ToolTip="{Binding PullButtonToolTip}"
+                       ToolTipService.ShowOnDisabled="True"
+                       AutomationProperties.Name="Pull"
+                       Width="{DynamicResource ToolbarButtonSize}"
+                       Height="{DynamicResource ToolbarButtonSize}"
+                       Padding="{DynamicResource ToolbarButtonPadding}" />
+            <Border HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    IsHitTestVisible="False"
+                    Margin="{StaticResource SyncBadgeMargin}"
+                    MinWidth="{StaticResource SyncBadgeMinSize}"
+                    Padding="{StaticResource SyncBadgePadding}"
+                    CornerRadius="{StaticResource SyncBadgeRadius}"
+                    Background="{DynamicResource AccentBrush}"
+                    Visibility="{Binding HasBehind, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock Text="{Binding Behind}"
+                           HorizontalAlignment="Center"
+                           FontSize="{DynamicResource FontSizeBadge}"
+                           Foreground="{DynamicResource OnAccentBrush}" />
+            </Border>
+        </Grid>
+        <ui:Button x:Name="PullMenuButton"
+                   Appearance="Transparent"
+                   ToolTip="{Binding PullMenuToolTip}"
+                   ToolTipService.ShowOnDisabled="True"
+                   AutomationProperties.Name="Pull options"
+                   IsEnabled="{Binding CanPull}"
+                   Height="{DynamicResource ToolbarButtonSize}"
+                   Padding="{DynamicResource ThicknessHorizontalSm}"
+                   Margin="{StaticResource SyncChevronMargin}"
+                   Click="OnPullMenuClick">
+            <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="ChevronDown12" FontSize="{DynamicResource IconSizeSmall}" />
+            </ui:Button.Icon>
+        </ui:Button>
+
+        <Grid Margin="{DynamicResource ToolbarButtonMargin}">
+            <ui:Button Appearance="Transparent"
+                       Icon="{ui:SymbolIcon ArrowUpload24}"
+                       Command="{Binding PushCommand}"
+                       ToolTip="{Binding PushButtonToolTip}"
+                       ToolTipService.ShowOnDisabled="True"
+                       AutomationProperties.Name="Push"
+                       Width="{DynamicResource ToolbarButtonSize}"
+                       Height="{DynamicResource ToolbarButtonSize}"
+                       Padding="{DynamicResource ToolbarButtonPadding}" />
+            <Border HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    IsHitTestVisible="False"
+                    Margin="{StaticResource SyncBadgeMargin}"
+                    MinWidth="{StaticResource SyncBadgeMinSize}"
+                    Padding="{StaticResource SyncBadgePadding}"
+                    CornerRadius="{StaticResource SyncBadgeRadius}"
+                    Background="{DynamicResource AccentBrush}"
+                    Visibility="{Binding HasAhead, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock Text="{Binding Ahead}"
+                           HorizontalAlignment="Center"
+                           FontSize="{DynamicResource FontSizeBadge}"
+                           Foreground="{DynamicResource OnAccentBrush}" />
+            </Border>
+            <Ellipse HorizontalAlignment="Right"
+                     VerticalAlignment="Top"
+                     IsHitTestVisible="False"
+                     Width="{DynamicResource BadgeDotSize}"
+                     Height="{DynamicResource BadgeDotSize}"
+                     Margin="{StaticResource SyncDotMargin}"
+                     Fill="{DynamicResource AccentBrush}"
+                     ToolTip="This branch is not published yet"
+                     Visibility="{Binding ShowUnpublishedDot, Converter={StaticResource BooleanToVisibility}}" />
+        </Grid>
+        <ui:Button x:Name="PushMenuButton"
+                   Appearance="Transparent"
+                   ToolTip="{Binding PushMenuToolTip}"
+                   ToolTipService.ShowOnDisabled="True"
+                   AutomationProperties.Name="Push options"
+                   IsEnabled="{Binding CanOpenPushMenu}"
+                   Height="{DynamicResource ToolbarButtonSize}"
+                   Padding="{DynamicResource ThicknessHorizontalSm}"
+                   Margin="{StaticResource SyncChevronMargin}"
+                   Click="OnPushMenuClick">
+            <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="ChevronDown12" FontSize="{DynamicResource IconSizeSmall}" />
+            </ui:Button.Icon>
+        </ui:Button>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:local="clr-namespace:cGitDiff.Rebase">
+
+    <!-- Sizes of the rebase editor and the message editor. -->
+    <sys:Double x:Key="RebaseListMaxHeight">360</sys:Double>
+    <sys:Double x:Key="RebaseActionWidth">92</sys:Double>
+    <sys:Double x:Key="RebaseRowHeight">40</sys:Double>
+    <sys:Double x:Key="RebaseDropIndicatorHeight">2</sys:Double>
+    <Thickness x:Key="RebaseFocusThickness">2</Thickness>
+    <Thickness x:Key="RebaseFooterMargin">0,10,0,0</Thickness>
+    <Thickness x:Key="RebaseIntroMargin">0,0,0,10</Thickness>
+    <sys:Double x:Key="RebaseShortIdWidth">64</sys:Double>
+    <sys:Double x:Key="RebaseHandleWidth">20</sys:Double>
+    <sys:Double x:Key="RebaseMessageMinHeight">72</sys:Double>
+    <sys:Double x:Key="RebaseMessageDialogWidth">560</sys:Double>
+    <sys:Double x:Key="RebaseMessageDialogHeight">240</sys:Double>
+    <sys:Double x:Key="RebaseDroppedOpacity">0.5</sys:Double>
+    <Thickness x:Key="RebaseRowPadding">0</Thickness>
+
+    <DataTemplate DataType="{x:Type local:RebaseTodoDialogViewModel}">
+        <local:RebaseTodoDialogContent />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:RebaseMessageDialogViewModel}">
+        <local:RebaseMessageDialogContent />
+    </DataTemplate>
+
+</ResourceDictionary>

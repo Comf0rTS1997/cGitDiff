@@ -1,0 +1,104 @@
+<UserControl x:Class="cGitDiff.Patch.PatchDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:cGitDiff.Patch">
+    <UserControl.Resources>
+
+        <!-- One file of the tree: indented under its folder row with the row inset of a list, the file name and its line counts. -->
+        <DataTemplate DataType="{x:Type local:PatchPreviewRow}">
+            <Grid Margin="{DynamicResource ListRowPadding}" ToolTip="{Binding Path}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="{DynamicResource FileTreeIndentWidth}" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Name}"
+                           FontFamily="{DynamicResource MonoFontFamily}"
+                           FontSize="{DynamicResource FontSizeCaption}"
+                           LineHeight="{DynamicResource CodeRowSize}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding ChangeText}"
+                           FontFamily="{DynamicResource MonoFontFamily}"
+                           LineHeight="{DynamicResource CodeRowSize}"
+                           Margin="{DynamicResource ThicknessLeftMd}"
+                           Style="{StaticResource Dim3TextStyle}" />
+            </Grid>
+        </DataTemplate>
+
+    </UserControl.Resources>
+    <StackPanel MaxWidth="{DynamicResource DialogMaxWidth}">
+        <StackPanel Margin="{DynamicResource PatchFieldMargin}">
+            <TextBlock Text="Patch file"
+                       Style="{StaticResource FieldLabelStyle}"
+                       Margin="{DynamicResource FieldLabelMargin}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:TextBox x:Name="FileBox"
+                            Grid.Column="0"
+                            FontFamily="{DynamicResource MonoFontFamily}"
+                            PlaceholderText="C:\path\to\change.patch"
+                            Text="{Binding PatchFile, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="Patch file" />
+                <ui:Button Grid.Column="1"
+                           Content="Browse…"
+                           Margin="{DynamicResource ThicknessLeftMd}"
+                           Command="{Binding BrowseCommand}" />
+            </Grid>
+            <TextBlock Text="A .patch or .diff file, or a mailbox from git format-patch."
+                       Margin="{DynamicResource PatchFieldHintMargin}"
+                       Style="{StaticResource Dim3TextStyle}" />
+        </StackPanel>
+
+        <Border Padding="{DynamicResource DialogListPadding}"
+                Margin="{DynamicResource PatchFileListMargin}"
+                CornerRadius="{DynamicResource RRadius}"
+                BorderThickness="{DynamicResource StrokeAll}"
+                BorderBrush="{DynamicResource StrokeBrush}"
+                Background="{DynamicResource CardBrush}">
+            <ItemsControl ItemsSource="{Binding FileTree.Rows}"
+                          MaxHeight="{DynamicResource DialogListMaxHeight}"
+                          Style="{StaticResource PatchFileListStyle}"
+                          ItemContainerStyleSelector="{StaticResource PatchFileTreeStyleSelector}"
+                          AutomationProperties.Name="Files in the patch" />
+        </Border>
+
+        <TextBlock Text="{Binding StatusText}"
+                   TextWrapping="Wrap"
+                   FontSize="{DynamicResource FontSizeRow}"
+                   Margin="{DynamicResource ThicknessBottomMd}">
+            <TextBlock.Style>
+                <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="Foreground" Value="{DynamicResource T2Brush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasProblem}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <TextBlock Text="Apply as"
+                   Style="{StaticResource FieldLabelStyle}"
+                   Margin="{DynamicResource FieldLabelMargin}" />
+        <RadioButton GroupName="PatchApplyMode"
+                     Content="Changes in the working tree (git apply)"
+                     Style="{StaticResource PickerDialogRadioStyle}"
+                     IsChecked="{Binding IsWorkingTree}" />
+        <RadioButton GroupName="PatchApplyMode"
+                     Content="Changes, staged (git apply --index)"
+                     Style="{StaticResource PickerDialogRadioStyle}"
+                     IsChecked="{Binding IsWorkingTreeAndIndex}" />
+        <RadioButton GroupName="PatchApplyMode"
+                     Content="A commit with its author and message (git am)"
+                     Style="{StaticResource PickerDialogRadioStyle}"
+                     IsChecked="{Binding IsCommit}" />
+    </StackPanel>
+</UserControl>

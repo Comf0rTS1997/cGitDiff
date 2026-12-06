@@ -1,0 +1,25 @@
+<UserControl x:Class="cGitDiff.Worktree.WorktreeTextDialogContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel MaxWidth="{DynamicResource DialogMaxWidth}">
+        <TextBlock Text="{Binding Intro}"
+                   Style="{StaticResource PickerDialogIntroStyle}"
+                   Visibility="{Binding HasIntro, Converter={StaticResource PickerBooleanToVisibility}}" />
+
+        <TextBlock Text="{Binding Label}" Style="{StaticResource PickerDialogLabelStyle}" />
+        <ui:TextBox x:Name="PlainBox"
+                    PlaceholderText="{Binding Placeholder}"
+                    Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                    Visibility="{Binding UsesCodeFont, Converter={StaticResource InverseBooleanToVisibility}}" />
+        <ui:TextBox x:Name="CodeBox"
+                    FontFamily="{DynamicResource CodeFontFamily}"
+                    PlaceholderText="{Binding Placeholder}"
+                    Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                    Visibility="{Binding UsesCodeFont, Converter={StaticResource PickerBooleanToVisibility}}" />
+        <TextBlock Text="{Binding Hint}"
+                   Style="{StaticResource PickerDialogHintStyle}"
+                   Visibility="{Binding HasHint, Converter={StaticResource PickerBooleanToVisibility}}" />
+        <TextBlock Text="{Binding Error}" Style="{StaticResource PickerDialogErrorStyle}" />
+    </StackPanel>
+</UserControl>

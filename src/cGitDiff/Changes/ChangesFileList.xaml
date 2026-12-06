@@ -1,0 +1,75 @@
+<UserControl x:Class="cGitDiff.Changes.ChangesFileList"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:local="clr-namespace:cGitDiff.Changes">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="{DynamicResource ChangesFilterRowPadding}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox x:Name="FilterBox"
+                        PlaceholderText="Filter files"
+                        ClearButtonEnabled="True"
+                        Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="Filter files">
+                <ui:TextBox.InputBindings>
+                    <KeyBinding Key="Escape" Command="{Binding ClearFilterCommand}" />
+                </ui:TextBox.InputBindings>
+            </ui:TextBox>
+            <Border Grid.Column="1"
+                    Style="{StaticResource SegContainerStyle}"
+                    VerticalAlignment="Center"
+                    Margin="{DynamicResource ThicknessLeftMd}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="ChangesLayout"
+                                 Style="{StaticResource SegRadioStyle}"
+                                 ToolTip="List"
+                                 AutomationProperties.Name="List"
+                                 IsChecked="{Binding ShowAsList, Mode=OneWay}"
+                                 Command="{Binding ShowListCommand}">
+                        <ui:SymbolIcon Symbol="TextBulletListLtr24" FontSize="{DynamicResource IconSizeSmall}" />
+                    </RadioButton>
+                    <RadioButton GroupName="ChangesLayout"
+                                 Style="{StaticResource SegRadioStyle}"
+                                 ToolTip="Tree"
+                                 AutomationProperties.Name="Tree"
+                                 IsChecked="{Binding ShowAsTree, Mode=OneWay}"
+                                 Command="{Binding ShowTreeCommand}">
+                        <ui:SymbolIcon Symbol="TextBulletListTree24" FontSize="{DynamicResource IconSizeSmall}" />
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Text="{Binding StatusError}"
+                   TextWrapping="Wrap"
+                   Margin="{DynamicResource ThicknessInsetLg}"
+                   Foreground="{DynamicResource DangerBrush}"
+                   Visibility="{Binding HasStatusError, Converter={StaticResource BooleanToVisibility}}" />
+
+        <ListBox x:Name="FileList"
+                 Grid.Row="2"
+                 ItemsSource="{Binding Items}"
+                 ItemContainerStyle="{DynamicResource ChangesListRowStyle}"
+                 BorderThickness="{DynamicResource ThicknessNone}"
+                 Padding="{DynamicResource ThicknessSm}"
+                 Background="{DynamicResource TransparentHitTestBrush}"
+                 SelectionMode="Single"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 AutomationProperties.Name="Changed files" />
+
+        <local:ChangesSlideOverlay x:Name="SlideHost" Grid.Row="2" />
+    </Grid>
+</UserControl>

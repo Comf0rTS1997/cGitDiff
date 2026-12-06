@@ -1,0 +1,90 @@
+<UserControl x:Class="cGitDiff.RepoSettings.RepoSettingsRemotesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="{DynamicResource RepoSettingsPagePadding}">
+            <TextBlock Text="Remotes" Style="{StaticResource RepoSettingsTitleStyle}" />
+            <TextBlock Text="Servers this repository fetches from and pushes to." Style="{StaticResource RepoSettingsIntroStyle}" />
+            <TextBlock Text="{Binding Error}"
+                       Style="{StaticResource FieldErrorTextStyle}"
+                       Margin="{DynamicResource ThicknessVerticalSm}"
+                       Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibility}}" />
+
+            <TextBlock Text="No remotes yet."
+                       FontSize="{DynamicResource FontSizeRow}"
+                       Style="{StaticResource Dim3TextStyle}"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibility}}" />
+            <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.Name="Remotes">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource RepoSettingsRowBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="{DynamicResource FontWeightStrong}" />
+                                    <TextBlock Text="{Binding Url}"
+                                               FontFamily="{DynamicResource MonoFontFamily}"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Url}"
+                                               Style="{StaticResource Dim3TextStyle}" />
+                                    <TextBlock Text="{Binding PushUrlText}"
+                                               FontFamily="{DynamicResource MonoFontFamily}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Style="{StaticResource Dim3TextStyle}"
+                                               Visibility="{Binding HasPushUrl, Converter={StaticResource BooleanToVisibility}}" />
+                                    <TextBlock Text="{Binding BranchesText}" Style="{StaticResource Dim3TextStyle}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:Button Content="Edit URL…"
+                                               Style="{StaticResource BtnSmallStyle}"
+                                               Margin="{DynamicResource ThicknessLeftMd}"
+                                               Command="{Binding DataContext.EditUrlCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               CommandParameter="{Binding}"
+                                               ToolTip="{Binding DataContext.DisabledReason, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               ToolTipService.ShowOnDisabled="True" />
+                                    <ui:Button Content="Rename…"
+                                               Style="{StaticResource BtnSmallStyle}"
+                                               Margin="{DynamicResource ThicknessLeftMd}"
+                                               Command="{Binding DataContext.RenameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               CommandParameter="{Binding}"
+                                               ToolTip="{Binding DataContext.DisabledReason, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               ToolTipService.ShowOnDisabled="True" />
+                                    <ui:Button Content="Prune"
+                                               Style="{StaticResource BtnSmallStyle}"
+                                               Margin="{DynamicResource ThicknessLeftMd}"
+                                               Command="{Binding DataContext.PruneCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               CommandParameter="{Binding}"
+                                               ToolTip="{Binding DataContext.DisabledReason, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               ToolTipService.ShowOnDisabled="True" />
+                                    <ui:Button Content="Remove…"
+                                               Icon="{ui:SymbolIcon Delete24}"
+                                               Style="{StaticResource BtnSmallSubtleStyle}"
+                                               Margin="{DynamicResource ThicknessLeftMd}"
+                                               Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               CommandParameter="{Binding}"
+                                               ToolTip="{Binding DataContext.DisabledReason, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                               ToolTipService.ShowOnDisabled="True" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <ui:Button Content="Add remote…"
+                       Icon="{ui:SymbolIcon Add24}"
+                       Style="{StaticResource BtnSmallAccentStyle}"
+                       HorizontalAlignment="Left"
+                       Margin="{DynamicResource RepoSettingsActionsMargin}"
+                       Command="{Binding AddCommand}"
+                       ToolTip="{Binding DisabledReason}"
+                       ToolTipService.ShowOnDisabled="True" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

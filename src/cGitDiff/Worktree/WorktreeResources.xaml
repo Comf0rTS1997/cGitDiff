@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:cGitDiff.Worktree">
+
+    <DataTemplate DataType="{x:Type local:WorktreeAddDialogViewModel}">
+        <local:WorktreeAddDialogContent />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:WorktreeTextDialogViewModel}">
+        <local:WorktreeTextDialogContent />
+    </DataTemplate>
+
+</ResourceDictionary>

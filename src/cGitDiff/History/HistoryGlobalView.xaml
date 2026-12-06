@@ -1,0 +1,378 @@
+<UserControl x:Class="cGitDiff.History.HistoryGlobalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:cGitDiff.History">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="HistoryGlobalResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Opening the legend: the names fade in and rise and grow from the corner; closing it: the compact line fades back in. -->
+            <Storyboard x:Key="HistoryGlobalLegendGrow">
+                <DoubleAnimation Storyboard.TargetName="LegendFull" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource HistoryGlobalLegendFadeDuration}" FillBehavior="Stop" />
+                <DoubleAnimation Storyboard.TargetName="LegendScale" Storyboard.TargetProperty="ScaleX" From="{StaticResource HistoryGlobalLegendFoldScale}" To="1" Duration="{StaticResource HistoryGlobalLegendMoveDuration}" FillBehavior="Stop">
+                    <DoubleAnimation.EasingFunction>
+                        <QuinticEase EasingMode="EaseOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="LegendScale" Storyboard.TargetProperty="ScaleY" From="{StaticResource HistoryGlobalLegendFoldScale}" To="1" Duration="{StaticResource HistoryGlobalLegendMoveDuration}" FillBehavior="Stop">
+                    <DoubleAnimation.EasingFunction>
+                        <QuinticEase EasingMode="EaseOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="LegendRise" Storyboard.TargetProperty="Y" From="{StaticResource HistoryGlobalLegendRise}" To="0" Duration="{StaticResource HistoryGlobalLegendMoveDuration}" FillBehavior="Stop">
+                    <DoubleAnimation.EasingFunction>
+                        <QuinticEase EasingMode="EaseOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
+            <Storyboard x:Key="HistoryGlobalLegendShrink">
+                <DoubleAnimation Storyboard.TargetName="LegendMini" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource HistoryGlobalLegendMiniFadeDuration}" FillBehavior="Stop" />
+            </Storyboard>
+
+            <!-- Opening the replay control: it slides out of the button, ease-out; closing runs back in, ease-in; both start from where they are, so a click half way turns around without a jump. -->
+            <Storyboard x:Key="HistoryGlobalReplayOpen">
+                <DoubleAnimation Storyboard.TargetName="ReplayStrip" Storyboard.TargetProperty="Reveal" To="1" Duration="{StaticResource HistoryGlobalReplayOpenDuration}" EasingFunction="{StaticResource HistoryGlobalReplayOpenEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplaySlide" Storyboard.TargetProperty="X" To="0" Duration="{StaticResource HistoryGlobalReplayOpenDuration}" EasingFunction="{StaticResource HistoryGlobalReplayOpenEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayControl" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource HistoryGlobalReplayOpenDuration}" EasingFunction="{StaticResource HistoryGlobalReplayOpenEase}" />
+            </Storyboard>
+            <Storyboard x:Key="HistoryGlobalReplayClose">
+                <DoubleAnimation Storyboard.TargetName="ReplayStrip" Storyboard.TargetProperty="Reveal" To="0" Duration="{StaticResource HistoryGlobalReplayCloseDuration}" EasingFunction="{StaticResource HistoryGlobalReplayCloseEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplaySlide" Storyboard.TargetProperty="X" To="{StaticResource HistoryGlobalReplaySlideOffset}" Duration="{StaticResource HistoryGlobalReplayCloseDuration}" EasingFunction="{StaticResource HistoryGlobalReplayCloseEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayControl" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource HistoryGlobalReplayCloseDuration}" EasingFunction="{StaticResource HistoryGlobalReplayCloseEase}" />
+            </Storyboard>
+
+            <!-- The Replay glyph turns away and shrinks while the Quit cross turns in and grows, and the other way round. -->
+            <Storyboard x:Key="HistoryGlobalReplayToQuit">
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyph" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyphTurn" Storyboard.TargetProperty="Angle" To="{StaticResource HistoryGlobalReplayMorphTurn}" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyphScale" Storyboard.TargetProperty="ScaleX" To="{StaticResource HistoryGlobalReplayMorphScale}" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyphScale" Storyboard.TargetProperty="ScaleY" To="{StaticResource HistoryGlobalReplayMorphScale}" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyph" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyphTurn" Storyboard.TargetProperty="Angle" To="0" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyphScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyphScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+            </Storyboard>
+            <Storyboard x:Key="HistoryGlobalReplayToReplay">
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyph" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyphTurn" Storyboard.TargetProperty="Angle" To="0" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyphScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="ReplayGlyphScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyph" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyphTurn" Storyboard.TargetProperty="Angle" To="{StaticResource HistoryGlobalReplayMorphTurnBack}" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyphScale" Storyboard.TargetProperty="ScaleX" To="{StaticResource HistoryGlobalReplayMorphScale}" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+                <DoubleAnimation Storyboard.TargetName="QuitGlyphScale" Storyboard.TargetProperty="ScaleY" To="{StaticResource HistoryGlobalReplayMorphScale}" Duration="{StaticResource HistoryGlobalReplayMorphDuration}" EasingFunction="{StaticResource HistoryGlobalReplayMorphEase}" />
+            </Storyboard>
+
+            <!-- One ref of the tooltip: the kind word, then the name in bold. -->
+            <DataTemplate x:Key="HistoryGlobalTooltipRefTemplate" DataType="{x:Type local:HistoryGlobalTooltipRef}">
+                <TextBlock>
+                    <Run Text="{Binding Kind, Mode=OneTime}" /><Run Text=" " /><Run Text="{Binding Name, Mode=OneTime}" FontWeight="Bold" /><Run Text="{Binding Separator, Mode=OneTime}" />
+                </TextBlock>
+            </DataTemplate>
+
+            <!-- The compact legend line: the dot and its count. -->
+            <DataTemplate x:Key="HistoryGlobalLegendMiniTemplate" DataType="{x:Type local:HistoryGlobalLegendItem}">
+                <StackPanel Orientation="Horizontal" ToolTip="{Binding Tooltip}">
+                    <ContentControl Style="{StaticResource HistoryGlobalDotStyle}" Margin="{StaticResource HistoryGlobalDotCountMargin}" />
+                    <TextBlock Text="{Binding Count}" Style="{StaticResource HistoryGlobalLegendCountStyle}" />
+                </StackPanel>
+            </DataTemplate>
+
+            <!-- The unfolded legend: the dot, the name and the note. -->
+            <DataTemplate x:Key="HistoryGlobalLegendFullTemplate" DataType="{x:Type local:HistoryGlobalLegendItem}">
+                <StackPanel Orientation="Horizontal">
+                    <ContentControl Style="{StaticResource HistoryGlobalDotStyle}" />
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource HistoryGlobalLegendNameStyle}" />
+                    <TextBlock Text="{Binding Note}" Style="{StaticResource HistoryGlobalLegendNoteStyle}" />
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <UserControl.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding Replay.QuitCommand}" />
+        <KeyBinding Key="Space" Command="{Binding Replay.PlayPauseCommand}" />
+    </UserControl.InputBindings>
+
+    <Grid x:Name="Root">
+        <local:HistoryGlobalCanvas x:Name="Map"
+                                   Model="{Binding}"
+                                   AutomationProperties.Name="Commit map"
+                                   AutomationProperties.HelpText="Drag to pan, wheel to zoom, arrow keys to move between commits" />
+
+        <ProgressBar VerticalAlignment="Top"
+                     IsIndeterminate="True"
+                     Height="{DynamicResource StatusProgressHeight}"
+                     Visibility="{Binding IsLoading, Converter={StaticResource HistoryGlobalBooleanToVisibility}}" />
+
+        <StackPanel Style="{DynamicResource EmptyStatePanelStyle}"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource HistoryGlobalBooleanToVisibility}}">
+            <TextBlock Style="{DynamicResource EmptyStateTitleStyle}" Text="No commits yet" />
+        </StackPanel>
+
+        <TextBlock HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource DangerBrush}"
+                   MaxWidth="{DynamicResource ContentMaxWidth}"
+                   Text="{Binding LoadError}"
+                   Visibility="{Binding HasLoadError, Converter={StaticResource HistoryGlobalBooleanToVisibility}}" />
+
+        <!-- The floating row, bottom: the legend (one line of dots and counts; hover or focus unfolds the names), the Replay button and its control, and the zoom groups; the legend is as wide closed as open, so it never moves the others. -->
+        <Grid VerticalAlignment="Bottom" Margin="{StaticResource HistoryGlobalOverlayMargin}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="Legend"
+                    Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Style="{StaticResource HistoryGlobalLegendStyle}"
+                    MouseEnter="OnLegendMouseChanged"
+                    MouseLeave="OnLegendMouseChanged"
+                    IsKeyboardFocusWithinChanged="OnLegendFocusChanged"
+                    AutomationProperties.Name="Legend">
+                <Grid VerticalAlignment="Center">
+                    <ItemsControl x:Name="LegendMini"
+                                  ItemsSource="{Binding Legend}"
+                                  ItemTemplate="{StaticResource HistoryGlobalLegendMiniTemplate}"
+                                  Style="{StaticResource HistoryGlobalLegendMiniStyle}"
+                                  Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <ItemsControl x:Name="LegendFull"
+                                  ItemsSource="{Binding Legend}"
+                                  ItemTemplate="{StaticResource HistoryGlobalLegendFullTemplate}"
+                                  Style="{StaticResource HistoryGlobalLegendFullStyle}"
+                                  Focusable="False"
+                                  RenderTransformOrigin="0,1">
+                        <ItemsControl.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="LegendScale" ScaleX="1" ScaleY="1" />
+                                <TranslateTransform x:Name="LegendRise" Y="0" />
+                            </TransformGroup>
+                        </ItemsControl.RenderTransform>
+                    </ItemsControl>
+                </Grid>
+                <Border.Triggers>
+                    <EventTrigger RoutedEvent="Mouse.MouseEnter">
+                        <BeginStoryboard Storyboard="{StaticResource HistoryGlobalLegendGrow}" />
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="Keyboard.GotKeyboardFocus">
+                        <BeginStoryboard Storyboard="{StaticResource HistoryGlobalLegendGrow}" />
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="Mouse.MouseLeave">
+                        <BeginStoryboard Storyboard="{StaticResource HistoryGlobalLegendShrink}" />
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="Keyboard.LostKeyboardFocus">
+                        <BeginStoryboard Storyboard="{StaticResource HistoryGlobalLegendShrink}" />
+                    </EventTrigger>
+                </Border.Triggers>
+            </Border>
+
+            <!-- The Replay button turns into Quit replay while the control is open; the two glyphs trade places by turning, scaling and fading. -->
+            <Border Grid.Column="1" VerticalAlignment="Bottom" Margin="{DynamicResource ThicknessLeftMd}" Style="{StaticResource HistoryGlobalOverlayRowStyle}">
+                <ui:Button x:Name="ReplayButton"
+                           Style="{StaticResource HistoryGlobalZoomButtonStyle}"
+                           CornerRadius="{StaticResource HistoryGlobalReplayButtonRadius}"
+                           Command="{Binding Replay.ToggleCommand}"
+                           ToolTip="{Binding Replay.ButtonToolTip}"
+                           ToolTipService.ShowOnDisabled="True"
+                           AutomationProperties.Name="{Binding Replay.ButtonName}">
+                    <Grid>
+                        <Path x:Name="ReplayGlyph" Style="{StaticResource HistoryGlobalReplayGlyphStyle}" Data="{DynamicResource HistoryGlobalIconReplayGeometry}">
+                            <Path.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="ReplayGlyphScale" ScaleX="1" ScaleY="1" />
+                                    <RotateTransform x:Name="ReplayGlyphTurn" Angle="0" />
+                                </TransformGroup>
+                            </Path.RenderTransform>
+                        </Path>
+                        <Path x:Name="QuitGlyph"
+                              Style="{StaticResource HistoryGlobalReplayGlyphStyle}"
+                              Data="{DynamicResource HistoryGlobalIconQuitGeometry}"
+                              Opacity="0">
+                            <Path.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="QuitGlyphScale" ScaleX="{StaticResource HistoryGlobalReplayMorphScale}" ScaleY="{StaticResource HistoryGlobalReplayMorphScale}" />
+                                    <RotateTransform x:Name="QuitGlyphTurn" Angle="{StaticResource HistoryGlobalReplayMorphTurnBack}" />
+                                </TransformGroup>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Grid>
+                </ui:Button>
+            </Border>
+
+            <!-- The replay control slides out of the button: Play or Pause, the position bar, the speed, and the date over the commit count. -->
+            <local:HistoryGlobalReplayStrip x:Name="ReplayStrip" Grid.Column="2" Style="{StaticResource HistoryGlobalReplayStripStyle}">
+                <Border x:Name="ReplayControl"
+                        Margin="{DynamicResource ThicknessLeftMd}"
+                        Padding="{StaticResource HistoryGlobalReplayControlPadding}"
+                        Opacity="0"
+                        Style="{StaticResource HistoryGlobalOverlayRowStyle}">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="ReplaySlide" X="{StaticResource HistoryGlobalReplaySlideOffset}" />
+                    </Border.RenderTransform>
+                    <local:HistoryGlobalReplayRow x:Name="ReplayRow"
+                                                  ClipToBounds="True"
+                                                  MinHeight="{DynamicResource ControlHeight}"
+                                                  BarWidth="{StaticResource HistoryGlobalReplayBarWidth}"
+                                                  BarMinWidth="{StaticResource HistoryGlobalReplayBarMinWidth}"
+                                                  Spacing="{StaticResource HistoryGlobalReplaySpacing}">
+                        <ui:Button x:Name="ReplayPlayButton"
+                                   local:HistoryGlobalReplayRow.Role="Play"
+                                   Style="{StaticResource HistoryGlobalZoomButtonStyle}"
+                                   CornerRadius="{StaticResource HistoryGlobalReplayButtonRadius}"
+                                   Command="{Binding Replay.PlayPauseCommand}"
+                                   ToolTip="{Binding Replay.PlayPauseName}"
+                                   AutomationProperties.Name="{Binding Replay.PlayPauseName}">
+                            <Path Style="{StaticResource HistoryGlobalReplayPlayGlyphStyle}" />
+                        </ui:Button>
+                        <Slider x:Name="ReplayBar"
+                                local:HistoryGlobalReplayRow.Role="Bar"
+                                Minimum="0"
+                                Maximum="1"
+                                VerticalAlignment="Center"
+                                IsMoveToPointEnabled="True"
+                                Value="{Binding Replay.Position, Mode=TwoWay}"
+                                IsEnabled="{Binding Replay.IsReady}"
+                                PreviewKeyDown="OnReplayBarKeyDown"
+                                Thumb.DragStarted="OnReplayBarDragStarted"
+                                Thumb.DragCompleted="OnReplayBarDragCompleted"
+                                AutomationProperties.Name="Replay position" />
+                        <ComboBox x:Name="ReplaySpeed"
+                                  local:HistoryGlobalReplayRow.Role="Speed"
+                                  Style="{StaticResource ComboBoxSmallStyle}"
+                                  MinWidth="{StaticResource HistoryGlobalReplaySpeedWidth}"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding Replay.Speeds}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Speed"
+                                  SelectedValue="{Binding Replay.Speed, Mode=TwoWay}"
+                                  IsEnabled="{Binding Replay.IsReady}"
+                                  AutomationProperties.Name="Replay speed" />
+                        <Border x:Name="ReplayText"
+                                local:HistoryGlobalReplayRow.Role="Text"
+                                ClipToBounds="True"
+                                VerticalAlignment="Center"
+                                Padding="{StaticResource HistoryGlobalReplayTextPadding}">
+                            <TextBlock Text="{Binding Replay.PositionText}" Style="{StaticResource HistoryGlobalReplayTextStyle}" />
+                        </Border>
+                    </local:HistoryGlobalReplayRow>
+                </Border>
+            </local:HistoryGlobalReplayStrip>
+
+            <!-- The zoom groups, in one row; the items of a group are told apart by a divider. -->
+            <StackPanel x:Name="ZoomGroups"
+                        Grid.Column="3"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Orientation="Horizontal">
+                <Border Style="{StaticResource HistoryGlobalOverlayRowStyle}" Margin="{DynamicResource ThicknessRightMd}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button Style="{StaticResource HistoryGlobalZoomButtonStyle}"
+                                   CornerRadius="{StaticResource HistoryGlobalZoomStartRadius}"
+                                   Icon="{ui:SymbolIcon Subtract24}"
+                                   Command="{Binding ZoomOutCommand}"
+                                   ToolTip="Zoom out (mouse wheel)"
+                                   AutomationProperties.Name="Zoom out" />
+                        <Border Style="{StaticResource HistoryGlobalZoomDividerStyle}" />
+                        <TextBlock Text="{Binding ZoomText}"
+                                   Style="{StaticResource HistoryGlobalPercentStyle}"
+                                   ToolTip="Zoom, the mouse wheel zooms around the pointer"
+                                   AutomationProperties.Name="Zoom level" />
+                        <Border Style="{StaticResource HistoryGlobalZoomDividerStyle}" />
+                        <ui:Button Style="{StaticResource HistoryGlobalZoomButtonStyle}"
+                                   CornerRadius="{StaticResource HistoryGlobalZoomEndRadius}"
+                                   Icon="{ui:SymbolIcon Add24}"
+                                   Command="{Binding ZoomInCommand}"
+                                   ToolTip="Zoom in (mouse wheel)"
+                                   AutomationProperties.Name="Zoom in" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource HistoryGlobalOverlayRowStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button x:Name="FitButton"
+                                   Style="{StaticResource HistoryGlobalFitButtonStyle}"
+                                   CornerRadius="{StaticResource HistoryGlobalZoomStartRadius}"
+                                   Icon="{ui:SymbolIcon ArrowMaximizeVertical24}"
+                                   Command="{Binding FitAllCommand}"
+                                   ToolTip="Fit the whole graph"
+                                   AutomationProperties.Name="Fit" />
+                        <Border Style="{StaticResource HistoryGlobalZoomDividerStyle}" />
+                        <ui:Button Style="{StaticResource HistoryGlobalZoomButtonStyle}"
+                                   CornerRadius="{StaticResource HistoryGlobalZoomEndRadius}"
+                                   Command="{Binding RefocusCommand}"
+                                   ToolTip="Re-focus on the checked-out commit (HEAD)"
+                                   AutomationProperties.Name="Re-focus">
+                            <Path Style="{StaticResource PathIconStyle}" Data="{DynamicResource IconCrosshairGeometry}" />
+                        </ui:Button>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Hover tooltip: short id, date, message, author and the refs of the node, drawn inside the map and never hit-testable so it cannot take the mouse. -->
+        <local:HistoryGlobalTooltipLayer x:Name="TooltipLayer"
+                                         AnchorX="{Binding TooltipX}"
+                                         AnchorTop="{Binding TooltipY}"
+                                         AnchorBottom="{Binding TooltipBottom}"
+                                         IsHitTestVisible="False"
+                                         ClipToBounds="True"
+                                         Focusable="False"
+                                         Visibility="{Binding HasTooltip, Converter={StaticResource HistoryGlobalBooleanToVisibility}}">
+            <Border Style="{StaticResource HistoryGlobalTooltipStyle}">
+                <StackPanel DataContext="{Binding Tooltip}">
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding HasTitle, Converter={StaticResource HistoryGlobalBooleanToVisibility}}">
+                        <TextBlock Text="{Binding Title}"
+                                   FontFamily="{DynamicResource MonoFontFamily}"
+                                   FontSize="{DynamicResource FontSizeCode}" />
+                        <TextBlock Text="{Binding TimeText}" Style="{DynamicResource Dim3TextStyle}" Margin="{DynamicResource ThicknessLeftMd}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Message}" Style="{StaticResource HistoryGlobalTooltipMessageStyle}" />
+                    <TextBlock Text="{Binding Author}"
+                               Style="{DynamicResource Dim3TextStyle}"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding HasAuthor, Converter={StaticResource HistoryGlobalBooleanToVisibility}}" />
+                    <Border Margin="{DynamicResource ThicknessTopSm}"
+                            Padding="{DynamicResource ThicknessTopSm}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="{DynamicResource StrokeTop}"
+                            Visibility="{Binding HasRefs, Converter={StaticResource HistoryGlobalBooleanToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding Refs}"
+                                      ItemTemplate="{StaticResource HistoryGlobalTooltipRefTemplate}"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </Border>
+                    <Border Margin="{DynamicResource ThicknessTopSm}"
+                            Padding="{DynamicResource ThicknessTopSm}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="{DynamicResource StrokeTop}"
+                            Visibility="{Binding HasRuledNote, Converter={StaticResource HistoryGlobalBooleanToVisibility}}">
+                        <TextBlock Text="{Binding Note}" TextWrapping="Wrap" />
+                    </Border>
+                    <TextBlock Text="{Binding Note}"
+                               Style="{DynamicResource Dim3TextStyle}"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding HasPlainNote, Converter={StaticResource HistoryGlobalBooleanToVisibility}}" />
+                </StackPanel>
+            </Border>
+        </local:HistoryGlobalTooltipLayer>
+    </Grid>
+</UserControl>

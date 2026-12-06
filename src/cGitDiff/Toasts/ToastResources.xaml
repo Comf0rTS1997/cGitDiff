@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes"
+                    xmlns:richtext="clr-namespace:cGitDiff.RichText"
+                    xmlns:local="clr-namespace:cGitDiff.Toasts">
+
+    <!-- The action button of a toast: the demo's small button, gone when the toast has no action. -->
+    <Style x:Key="ToastActionButtonStyle" TargetType="{x:Type ui:Button}" BasedOn="{themes:ThemeSharedStyle BtnSmallStyle}">
+        <Setter Property="Margin" Value="{DynamicResource ToastActionMargin}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding HasAction}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The toast message: the text takes the width, the optional action sits at its end. -->
+    <DataTemplate DataType="{x:Type local:ToastMessage}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       richtext:RichTextInlines.Source="{Binding Rich}"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+            <ui:Button Grid.Column="1"
+                       Style="{DynamicResource ToastActionButtonStyle}"
+                       Content="{Binding ActionLabel}"
+                       Command="{Binding ActionCommand}" />
+        </Grid>
+    </DataTemplate>
+
+</ResourceDictionary>

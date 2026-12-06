@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- cGitDiff — coral branch graph in front of a diff -->
+  <defs>
+    <linearGradient id="gd-paper" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EDF3"/></linearGradient>
+    <linearGradient id="gd-hue" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FF9268"/><stop offset="1" stop-color="#D9441F"/></linearGradient>
+    <filter id="gd-shHero" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="k"/><feOffset in="k" dy="6" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.18"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="gd-shBase" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="k"/><feOffset in="k" dy="4" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.20"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#gd-shBase)">
+    <rect x="92" y="33" width="140" height="192" rx="24" fill="url(#gd-paper)" stroke="#0B2140" stroke-opacity="0.16" stroke-width="2.5"/>
+    <rect x="166" y="55" width="38" height="12" rx="6" fill="#C7D0DC"/>
+    <rect x="104" y="87" width="116" height="56" rx="10" fill="#FFE3DC"/>
+    <rect x="166" y="95" width="44" height="12" rx="6" fill="#F09A86"/>
+    <rect x="166" y="123" width="30" height="12" rx="6" fill="#F09A86"/>
+    <rect x="104" y="155" width="116" height="56" rx="10" fill="#DDF5E6"/>
+    <rect x="166" y="163" width="40" height="12" rx="6" fill="#7FD3A0"/>
+    <rect x="166" y="191" width="24" height="12" rx="6" fill="#7FD3A0"/>
+  </g>
+  <g filter="url(#gd-shHero)">
+    <path d="M52,67V195M52,179C52,119 130,157 130,101M37,67a15,15 0 1 0 30,0a15,15 0 1 0 -30,0M115,97a15,15 0 1 0 30,0a15,15 0 1 0 -30,0M37,195a15,15 0 1 0 30,0a15,15 0 1 0 -30,0" fill="none" stroke="url(#gd-hue)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#FFFFFF">
+      <circle cx="52" cy="67" r="10"/>
+      <circle cx="130" cy="97" r="10"/>
+      <circle cx="52" cy="195" r="10"/>
+    </g>
+  </g>
+</svg>

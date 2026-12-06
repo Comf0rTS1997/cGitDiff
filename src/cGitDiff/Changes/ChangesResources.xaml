@@ -1,0 +1,281 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:cGitDiff.Themes"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:local="clr-namespace:cGitDiff.Changes">
+
+    <!-- Sizes and spacing that only the Changes page has; the shared components bring the rest. -->
+    <sys:Double x:Key="ChangesListDefaultWidth">380</sys:Double>
+    <sys:Double x:Key="ChangesListMinWidth">220</sys:Double>
+    <sys:Double x:Key="ChangesDiffMinWidth">320</sys:Double>
+    <sys:Double x:Key="ChangesSplitterKeyStep">16</sys:Double>
+    <sys:Double x:Key="ChangesSplitDropdownWidth">32</sys:Double>
+    <sys:Double x:Key="ChangesFolderRowHeight">26</sys:Double>
+    <sys:Double x:Key="ChangesPillHeight">16</sys:Double>
+    <sys:Int32 x:Key="ChangesDescriptionLines">3</sys:Int32>
+    <CornerRadius x:Key="ChangesSplitLeftRadius">4,0,0,4</CornerRadius>
+    <CornerRadius x:Key="ChangesSplitRightRadius">0,4,4,0</CornerRadius>
+    <Thickness x:Key="ChangesGroupRuleMargin">-4,8,-4,0</Thickness>
+    <Thickness x:Key="ChangesGroupRulePadding">4,8,4,0</Thickness>
+    <Thickness x:Key="ChangesPillPadding">5,0,5,0</Thickness>
+    <Thickness x:Key="ChangesFilterRowPadding">8,8,8,4</Thickness>
+    <Thickness x:Key="ChangesCommitBoxPadding">10</Thickness>
+    <Thickness x:Key="ChangesOptionMargin">0,0,16,0</Thickness>
+
+    <!-- A merged dictionary cannot see the converters of its siblings from inside a template, so the templates use their own. -->
+    <BooleanToVisibilityConverter x:Key="ChangesBooleanToVisibility" />
+
+    <DataTemplate DataType="{x:Type local:ChangesViewModel}">
+        <local:ChangesPage />
+    </DataTemplate>
+
+    <ControlTemplate x:Key="ChangesPlainRowTemplate" TargetType="{x:Type ListBoxItem}">
+        <ContentPresenter />
+    </ControlTemplate>
+
+    <!-- The shared list row, told which row is the primary one; headers and hints are not rows and stay plain. -->
+    <Style x:Key="ChangesListRowStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{themes:ThemeSharedStyle ListRowStyle}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsSelected" Value="{Binding IsPrimary, Mode=OneWay}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                <Setter Property="MinHeight" Value="{DynamicResource ChangesFolderRowHeight}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsRow}" Value="False">
+                <Setter Property="MinHeight" Value="{DynamicResource SpaceNone}" />
+                <Setter Property="Padding" Value="{DynamicResource ThicknessNone}" />
+                <Setter Property="Template" Value="{StaticResource ChangesPlainRowTemplate}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Fills the row so the mouse is over it, and tints the rows that are selected but not primary. -->
+    <Style x:Key="ChangesRowStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource TransparentHitTestBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RRadius}" />
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected}" Value="True" />
+                    <Condition Binding="{Binding IsPrimary}" Value="False" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ChangesFolderRowStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource TransparentHitTestBrush}" />
+    </Style>
+
+    <!-- The stage or unstage button shows on the hovered row and on the primary row. -->
+    <Style x:Key="ChangesRowActionStyle" TargetType="{x:Type Grid}">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Border}}}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsPrimary}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ChangesSummaryHintStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+
+    <Style x:Key="ChangesSummaryCounterStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource T1Brush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding SummaryLevel}" Value="Long">
+                <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding SummaryLevel}" Value="Over">
+                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The shared small button draws everything, and each button brings its own icon element. -->
+    <Style x:Key="ChangesBulkButtonStyle" TargetType="{x:Type ui:Button}" BasedOn="{themes:ThemeSharedStyle BtnSmallSubtleStyle}" />
+
+    <!-- The rule between groups: none above the first group, a 1 px line with 8 px air above every later one. -->
+    <Style x:Key="ChangesGroupRuleStyle" TargetType="{x:Type Border}">
+        <Setter Property="Margin" Value="{DynamicResource ChangesGroupRuleMargin}" />
+        <Setter Property="Padding" Value="{DynamicResource ChangesGroupRulePadding}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource StrokeTop}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CtrlStroke2Brush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                <Setter Property="Margin" Value="{DynamicResource ThicknessNone}" />
+                <Setter Property="Padding" Value="{DynamicResource ThicknessNone}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource ThicknessNone}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ChangesGroupCaptionStyle" TargetType="{x:Type TextBlock}" BasedOn="{themes:ThemeSharedStyle GroupHeaderTextStyle}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsConflicts}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate DataType="{x:Type local:ChangesGroupHeaderItem}">
+        <Border Style="{StaticResource ChangesGroupRuleStyle}">
+            <Border Style="{DynamicResource GroupHeaderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="Merge16"
+                                   FontSize="{DynamicResource IconSizeSmall}"
+                                   Margin="{DynamicResource IconLabelMargin}"
+                                   Foreground="{DynamicResource DangerBrush}"
+                                   Visibility="{Binding IsConflicts, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Caption}"
+                               Style="{StaticResource ChangesGroupCaptionStyle}" />
+                    <ui:Button Grid.Column="2"
+                               Content="{Binding BulkButtonText}"
+                               ToolTip="{Binding BulkButtonToolTip}"
+                               Style="{StaticResource ChangesBulkButtonStyle}"
+                               Icon="{ui:SymbolIcon Add16}"
+                               Command="{Binding DataContext.StageGroupCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                               CommandParameter="{Binding Kind}"
+                               Visibility="{Binding ShowsStageAll, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                    <ui:Button Grid.Column="2"
+                               Content="{Binding BulkButtonText}"
+                               ToolTip="{Binding BulkButtonToolTip}"
+                               Style="{StaticResource ChangesBulkButtonStyle}"
+                               Icon="{ui:SymbolIcon Subtract16}"
+                               Command="{Binding DataContext.StageGroupCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                               CommandParameter="{Binding Kind}"
+                               Visibility="{Binding ShowsUnstageAll, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                    <ui:Button Grid.Column="2"
+                               Content="Resolve"
+                               Style="{DynamicResource BtnSmallStyle}"
+                               Command="{Binding DataContext.OpenConflictsCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                               Visibility="{Binding IsConflicts, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                    <ui:Button Grid.Column="3"
+                               Tag="GroupMenu"
+                               Style="{DynamicResource IbSmStyle}"
+                               Icon="{ui:SymbolIcon MoreHorizontal24}"
+                               ToolTip="{Binding MenuToolTip}"
+                               Visibility="{Binding HasMenu, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                </Grid>
+            </Border>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:ChangesPlaceholderItem}">
+        <Border MinHeight="{DynamicResource ListRowHeight}" Padding="{DynamicResource ListRowPadding}">
+            <TextBlock Text="{Binding Text}"
+                       VerticalAlignment="Center"
+                       FontSize="{DynamicResource FontSizeBody}"
+                       Foreground="{DynamicResource T3Brush}" />
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:ChangesFolderItem}">
+        <Border Style="{StaticResource ChangesFolderRowStyle}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="{Binding IndentWidth}" />
+                <ui:SymbolIcon Symbol="Folder24"
+                               FontSize="{DynamicResource IconSizeSmall}"
+                               VerticalAlignment="Center"
+                               Margin="{DynamicResource ThicknessRightMd}" />
+                <TextBlock Text="{Binding Name}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Style="{DynamicResource SecondaryTextStyle}" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:ChangesFileItem}">
+        <Border Style="{StaticResource ChangesRowStyle}" ToolTip="{Binding ToolTipText}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="{Binding IndentWidth}" />
+                <Border Grid.Column="1"
+                        Style="{DynamicResource StatusBadgeStyle}"
+                        Tag="{Binding Glyph}"
+                        Margin="{DynamicResource ThicknessRightMd}">
+                    <TextBlock Text="{Binding Glyph}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Directory}"
+                               Margin="{DynamicResource ThicknessLeftSm}"
+                               TextTrimming="CharacterEllipsis"
+                               Style="{DynamicResource Dim3TextStyle}"
+                               Visibility="{Binding ShowsDirectory, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                    <TextBlock Text="{Binding RenameText}"
+                               Margin="{DynamicResource ThicknessLeftSm}"
+                               TextTrimming="CharacterEllipsis"
+                               Style="{DynamicResource Dim3TextStyle}"
+                               Visibility="{Binding IsRename, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Height="{DynamicResource ChangesPillHeight}"
+                            Padding="{DynamicResource ChangesPillPadding}"
+                            CornerRadius="{DynamicResource RadiusPill}"
+                            Background="{DynamicResource SelBrush}"
+                            ToolTip="{Binding LfsToolTip}"
+                            Visibility="{Binding IsLfs, Converter={StaticResource ChangesBooleanToVisibility}}">
+                        <TextBlock Text="LFS"
+                                   VerticalAlignment="Center"
+                                   FontSize="{DynamicResource FontSizeBadgeSmall}"
+                                   Foreground="{DynamicResource T2Brush}" />
+                    </Border>
+                    <ui:SymbolIcon Symbol="LockClosed24"
+                                   FontSize="{DynamicResource IconSizeSmall}"
+                                   Margin="{DynamicResource ThicknessLeftSm}"
+                                   ToolTip="{Binding LockToolTip}"
+                                   Visibility="{Binding IsLocked, Converter={StaticResource ChangesBooleanToVisibility}}">
+                        <ui:SymbolIcon.Style>
+                            <Style TargetType="{x:Type ui:SymbolIcon}">
+                                <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLockedByMe}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:SymbolIcon.Style>
+                    </ui:SymbolIcon>
+                </StackPanel>
+                <Grid Grid.Column="4" Style="{StaticResource ChangesRowActionStyle}">
+                    <ui:Button Style="{DynamicResource IbSmStyle}"
+                               Icon="{ui:SymbolIcon Add16}"
+                               ToolTip="{Binding ToggleToolTip}"
+                               Command="{Binding DataContext.ToggleStageCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                               CommandParameter="{Binding}"
+                               Visibility="{Binding ShowsStageButton, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                    <ui:Button Style="{DynamicResource IbSmStyle}"
+                               Icon="{ui:SymbolIcon Subtract16}"
+                               ToolTip="{Binding ToggleToolTip}"
+                               Command="{Binding DataContext.ToggleStageCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                               CommandParameter="{Binding}"
+                               Visibility="{Binding ShowsUnstageButton, Converter={StaticResource ChangesBooleanToVisibility}}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+</ResourceDictionary>

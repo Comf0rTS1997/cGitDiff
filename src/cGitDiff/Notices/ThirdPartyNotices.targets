@@ -1,0 +1,51 @@
+<Project>
+
+  <!-- Builds the About window's notices from what the packages ship: their license files, never typed text. -->
+
+  <UsingTask TaskName="GenerateThirdPartyNotices"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <PackageRoot ParameterType="System.String" Required="true" />
+      <Notices ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <References ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <ApplicationLicense ParameterType="System.String" Required="true" />
+      <OutputDirectory ParameterType="System.String" Required="true" />
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)GenerateThirdPartyNotices.task.txt" />
+    </Task>
+  </UsingTask>
+
+  <ItemGroup>
+    <ThirdPartyNotice Include="WPF UI" Package="WPF-UI" Use="Fluent window, Mica, controls and icons" LicenseFiles="LICENSE.md;ThirdPartyNotices.txt" />
+    <ThirdPartyNotice Include="WPF UI Abstractions" Package="WPF-UI.Abstractions" Use="Contracts of WPF UI" LicenseFiles="LICENSE.md" />
+    <ThirdPartyNotice Include="Fluent System Icons" Package="WPF-UI" Use="Icons, through WPF UI" Section="microsoft/fluentui-system-icons" SectionFile="ThirdPartyNotices.txt" Url="https://github.com/microsoft/fluentui-system-icons" />
+    <ThirdPartyNotice Include="AvalonEdit" Package="AvalonEdit" Use="Diff, blame and conflict text views" />
+    <ThirdPartyNotice Include="CommunityToolkit.Mvvm" Package="CommunityToolkit.Mvvm" Use="MVVM helpers" LicenseFiles="License.md;ThirdPartyNotices.txt" />
+    <ThirdPartyNotice Include="Microsoft.Extensions.DependencyInjection" Package="Microsoft.Extensions.DependencyInjection" Use="Dependency injection" />
+    <ThirdPartyNotice Include="Microsoft.Extensions.DependencyInjection.Abstractions" Package="Microsoft.Extensions.DependencyInjection.Abstractions" Use="Dependency injection contracts" />
+    <ThirdPartyNotice Include=".NET and WPF" Runtime="true" Version="$(BundledNETCoreAppPackageVersion)" Use="Runtime and WPF framework (self-contained builds)" Url="https://github.com/dotnet/runtime" Copyright=".NET Foundation and Contributors" />
+  </ItemGroup>
+
+  <Target Name="GenerateThirdPartyNotices"
+          DependsOnTargets="ResolveAssemblyReferences"
+          BeforeTargets="AssignTargetPaths">
+    <GenerateThirdPartyNotices PackageRoot="$(NuGetPackageRoot)"
+                               Notices="@(ThirdPartyNotice)"
+                               References="@(ReferencePath)"
+                               ApplicationLicense="$(MSBuildThisFileDirectory)..\..\..\LICENSE"
+                               OutputDirectory="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)notices\">
+      <Output TaskParameter="Files" ItemName="_GeneratedNoticeFile" />
+    </GenerateThirdPartyNotices>
+
+    <ItemGroup>
+      <EmbeddedResource Include="@(_GeneratedNoticeFile)" LogicalName="cGitDiff.Notices.%(Filename)%(Extension)" />
+      <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\..\..\LICENSE" LogicalName="cGitDiff.Notices.AboutNoticeApplication.txt" />
+      <Content Include="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)notices\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+      <Content Include="$(MSBuildThisFileDirectory)..\..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

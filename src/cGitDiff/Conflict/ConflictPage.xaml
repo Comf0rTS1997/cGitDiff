@@ -1,0 +1,271 @@
+<UserControl x:Class="cGitDiff.Conflict.ConflictPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:core="clr-namespace:cGitDiff.Core.Conflict;assembly=cGitDiff.Core"
+             xmlns:local="clr-namespace:cGitDiff.Conflict">
+    <UserControl.InputBindings>
+        <KeyBinding Key="PageUp" Modifiers="Control" Command="{Binding PreviousFileCommand}" />
+        <KeyBinding Key="PageDown" Modifiers="Control" Command="{Binding NextFileCommand}" />
+    </UserControl.InputBindings>
+    <Grid IsEnabled="{Binding Gate.IsNormal}"
+          ToolTipService.ShowOnDisabled="True"
+          ToolTip="{Binding Gate.DisabledReason}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: back, title, the file to resolve, and the whole-file actions. -->
+        <Border Grid.Row="0" Style="{StaticResource PageHeaderStyle}">
+            <DockPanel LastChildFill="False">
+                <ui:Button DockPanel.Dock="Left"
+                           Style="{StaticResource IbStyle}"
+                           Icon="{ui:SymbolIcon ArrowLeft24}"
+                           ToolTip="Back"
+                           Command="{Binding BackCommand}" />
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding PageTitle}"
+                           Style="{StaticResource PageTitleStyle}"
+                           Margin="{DynamicResource ThicknessHorizontalMd}" />
+                <ComboBox DockPanel.Dock="Left"
+                          x:Name="FileSelector"
+                          ItemsSource="{Binding Files}"
+                          SelectedItem="{Binding SelectedFile, Mode=TwoWay}"
+                          DisplayMemberPath="Path"
+                          MaxWidth="{DynamicResource ConflictFileSelectorMaxWidth}"
+                          VerticalAlignment="Center"
+                          Visibility="{Binding IsEmpty, Converter={StaticResource InverseBooleanToVisibility}}" />
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding HeaderStatus}"
+                           Style="{StaticResource SecondaryTextStyle}"
+                           VerticalAlignment="Center"
+                           Margin="{DynamicResource ThicknessHorizontalMd}" />
+                <StackPanel DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding IsTextEditorVisible, Converter={StaticResource BooleanToVisibility}}">
+                    <ui:Button Style="{StaticResource IbStyle}"
+                               Icon="{ui:SymbolIcon ChevronLeft24}"
+                               ToolTip="Previous conflict"
+                               Command="{Binding PreviousChunkCommand}" />
+                    <TextBlock Text="{Binding ChunkSummary}" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center" />
+                    <ui:Button Style="{StaticResource IbStyle}"
+                               Icon="{ui:SymbolIcon ChevronRight24}"
+                               ToolTip="Next conflict"
+                               Command="{Binding NextChunkCommand}" />
+                    <ToggleButton Content="Show base"
+                                  Height="{DynamicResource ControlHeightSmall}"
+                                  Padding="{DynamicResource ControlPaddingSmall}"
+                                  FontSize="{DynamicResource FontSizeCaption}"
+                                  IsChecked="{Binding ShowBase}"
+                                  IsEnabled="{Binding HasBase}"
+                                  ToolTip="{Binding BaseToolTip}"
+                                  ToolTipService.ShowOnDisabled="True" />
+                    <ui:Button Style="{StaticResource IbStyle}"
+                               Icon="{ui:SymbolIcon Open24}"
+                               ToolTip="Open the merge tool set in git"
+                               Visibility="{Binding IsContentConflict, Converter={StaticResource BooleanToVisibility}}"
+                               Command="{Binding OpenMergeToolCommand}" />
+                    <Border Style="{StaticResource ToolbarSeparatorStyle}" />
+                    <ui:Button Content="All ours" Style="{StaticResource BtnSmallStyle}" Command="{Binding AllOursCommand}" />
+                    <ui:Button Content="All theirs"
+                               Style="{StaticResource BtnSmallStyle}"
+                               Margin="{DynamicResource ThicknessLeftSm}"
+                               Command="{Binding AllTheirsCommand}" />
+                    <ui:Button Content="Mark resolved"
+                               Style="{StaticResource BtnSmallAccentStyle}"
+                               Icon="{ui:SymbolIcon Checkmark24}"
+                               Margin="{DynamicResource ThicknessLeftSm}"
+                               IsEnabled="{Binding CanMarkResolved}"
+                               ToolTip="{Binding MarkResolvedToolTip}"
+                               ToolTipService.ShowOnDisabled="True"
+                               Command="{Binding MarkResolvedCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Nothing left: the empty state, with the button that carries on with the operation. -->
+        <StackPanel Grid.Row="1"
+                    Style="{StaticResource EmptyStatePanelStyle}"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibility}}">
+            <ui:SymbolIcon Symbol="Checkmark24"
+                           FontSize="{DynamicResource IconSizeHero}"
+                           Foreground="{DynamicResource T3Brush}"
+                           HorizontalAlignment="Center"
+                           Margin="{DynamicResource ThicknessBottomMd}" />
+            <TextBlock Text="All conflicts resolved" Style="{StaticResource EmptyStateTitleStyle}" Margin="{DynamicResource ThicknessBottomSm}" />
+            <TextBlock Text="{Binding EmptyText}" Style="{StaticResource EmptyStateTextStyle}" />
+            <ui:Button Content="{Binding ContinueLabel}"
+                       Appearance="Primary"
+                       HorizontalAlignment="Center"
+                       Margin="{DynamicResource ThicknessTopMd}"
+                       Command="{Binding ContinueCommand}"
+                       Visibility="{Binding CanContinue, Converter={StaticResource BooleanToVisibility}}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Visibility="{Binding IsEmpty, Converter={StaticResource InverseBooleanToVisibility}}">
+            <!-- Three-way editor: ours and theirs (and the base) on top, the result below. -->
+            <Grid Visibility="{Binding IsTextEditorVisible, Converter={StaticResource BooleanToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="{DynamicResource ConflictPaneMinHeight}" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="{DynamicResource ConflictResultRowHeight}" MinHeight="{DynamicResource ConflictPaneMinHeight}" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="{DynamicResource ConflictPaneMinWidth}" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="{DynamicResource ConflictPaneMinWidth}" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="{DynamicResource StrokeRight}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Style="{StaticResource ConflictPaneHeaderBorderStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="ChevronLeft16" Margin="{DynamicResource ThicknessRightMd}" Foreground="{DynamicResource T2Brush}" />
+                                    <TextBlock Style="{StaticResource TableHeaderTextStyle}">
+                                        <Run Text="OURS" /><Run Text=" &#183; " /><Run Text="{Binding OursLabel, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <local:ConflictTextPane x:Name="OursPane"
+                                                    Grid.Row="1"
+                                                    Kind="Ours"
+                                                    Pane="{Binding OursPane}"
+                                                    ChunkLines="{Binding OursChunkLines}"
+                                                    ChunkCommand="{Binding UseChunkCommand}"
+                                                    Choices="{Binding ResultChoices}"
+                                                    CurrentChunk="{Binding CurrentChunk}"
+                                                    RevealRequest="{Binding RevealRequest}" />
+                        </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Column="1"
+                                  Style="{StaticResource PaneSplitterStyle}"
+                                  Width="{DynamicResource PaneSplitterWidth}"
+                                  HorizontalAlignment="Stretch"
+                                  ResizeBehavior="PreviousAndNext"
+                                  ResizeDirection="Columns" />
+
+                    <Border Grid.Column="2" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="{DynamicResource StrokeRight}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Style="{StaticResource ConflictPaneHeaderBorderStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource TableHeaderTextStyle}">
+                                        <Run Text="THEIRS" /><Run Text=" &#183; " /><Run Text="{Binding TheirsLabel, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <ui:SymbolIcon Symbol="ChevronRight16" Margin="{DynamicResource ThicknessLeftMd}" Foreground="{DynamicResource T2Brush}" />
+                                </StackPanel>
+                            </Border>
+                            <local:ConflictTextPane x:Name="TheirsPane"
+                                                    Grid.Row="1"
+                                                    Kind="Theirs"
+                                                    Pane="{Binding TheirsPane}"
+                                                    ChunkLines="{Binding TheirsChunkLines}"
+                                                    ChunkCommand="{Binding UseChunkCommand}"
+                                                    Choices="{Binding ResultChoices}"
+                                                    CurrentChunk="{Binding CurrentChunk}"
+                                                    RevealRequest="{Binding RevealRequest}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="3"
+                            Width="{DynamicResource ConflictBasePaneWidth}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="{DynamicResource StrokeLeft}"
+                            Visibility="{Binding ShowBase, Converter={StaticResource BooleanToVisibility}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Style="{StaticResource ConflictPaneHeaderBorderStyle}">
+                                <TextBlock Text="BASE" Style="{StaticResource TableHeaderTextStyle}" />
+                            </Border>
+                            <local:ConflictTextPane x:Name="BasePane" Grid.Row="1" Kind="Base" Pane="{Binding BasePane}" CurrentChunk="{Binding CurrentChunk}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <GridSplitter Grid.Row="1"
+                              Style="{StaticResource PaneSplitterStyle}"
+                              Height="{DynamicResource PaneSplitterWidth}"
+                              HorizontalAlignment="Stretch"
+                              ResizeBehavior="PreviousAndNext"
+                              ResizeDirection="Rows" />
+
+                <Border Grid.Row="2" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="{DynamicResource StrokeTop}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Style="{StaticResource ConflictPaneHeaderBorderStyle}">
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right"
+                                           Content="Reset result"
+                                           Style="{StaticResource BtnSmallSubtleStyle}"
+                                           Icon="{ui:SymbolIcon ArrowUndo24}"
+                                           Margin="{DynamicResource ThicknessLeftSm}"
+                                           ToolTip="Drop the hand edits and go back to the chunk choices"
+                                           Command="{Binding ResetResultCommand}" />
+                                <ui:Button DockPanel.Dock="Right"
+                                           Content="Reset chunk"
+                                           Style="{StaticResource BtnSmallSubtleStyle}"
+                                           ToolTip="Put the markers of the current chunk back"
+                                           Command="{Binding ResetChunkCommand}" />
+                                <TextBlock Text="RESULT" Style="{StaticResource TableHeaderTextStyle}" />
+                            </DockPanel>
+                        </Border>
+                        <local:ConflictTextPane x:Name="ResultPane"
+                                                Grid.Row="1"
+                                                Kind="Result"
+                                                Pane="{Binding ResultPane}"
+                                                Choices="{Binding ResultChoices}"
+                                                ChunkCommand="{Binding UseChunkCommand}"
+                                                CurrentChunk="{Binding CurrentChunk}"
+                                                RevealRequest="{Binding RevealRequest}" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Files without a text merge: binary content, a submodule, or one side deleted. -->
+            <StackPanel Style="{StaticResource EmptyStatePanelStyle}"
+                        MaxWidth="{DynamicResource ContentMaxWidth}"
+                        Visibility="{Binding IsActionPanelVisible, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock Text="{Binding SelectedFile.Path}" Style="{StaticResource EmptyStateTitleStyle}" Margin="{DynamicResource ThicknessBottomSm}" />
+                <TextBlock Text="{Binding KindText}" Style="{StaticResource EmptyStateTextStyle}" />
+                <TextBlock Text="{Binding Content.Notice}" Style="{StaticResource EmptyStateTextStyle}" Margin="{DynamicResource ThicknessTopSm}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="{DynamicResource ThicknessTopMd}">
+                    <ui:Button Content="Use ours"
+                               Style="{StaticResource BtnSmallStyle}"
+                               Margin="{DynamicResource ThicknessHorizontalSm}"
+                               Command="{Binding TakeFileCommand}"
+                               CommandParameter="{x:Static core:ConflictSide.Ours}"
+                               Visibility="{Binding IsContentConflict, Converter={StaticResource BooleanToVisibility}}" />
+                    <ui:Button Content="Use theirs"
+                               Style="{StaticResource BtnSmallStyle}"
+                               Margin="{DynamicResource ThicknessHorizontalSm}"
+                               Command="{Binding TakeFileCommand}"
+                               CommandParameter="{x:Static core:ConflictSide.Theirs}"
+                               Visibility="{Binding IsContentConflict, Converter={StaticResource BooleanToVisibility}}" />
+                    <ui:Button Content="Choose how to resolve"
+                               Style="{StaticResource BtnSmallAccentStyle}"
+                               Command="{Binding ResolveDeletionCommand}"
+                               Visibility="{Binding IsContentConflict, Converter={StaticResource InverseBooleanToVisibility}}" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
